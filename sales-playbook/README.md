@@ -70,6 +70,11 @@ OBJECTION_LIBRARY_PATH=~/.sales-playbook/objections/
 | Budget | 5% | Confirmed and allocated | Discussed | Unknown |
 | Timeline | 5% | Specific date with driver | General timeframe | No urgency |
 
+```
+Qualification Score = sum(weight * points) * 10
+```
+Each criterion earns 0, 5, or 10 points and the weights sum to 100%, so the weighted sum (0-10) is scaled by 10 to the 0-100 range used by `QUALIFICATION_THRESHOLD`.
+
 ### ROI Model Framework
 ```
 Current State Cost = (manual_hours * hourly_rate) + tool_costs + error_cost + opportunity_cost
