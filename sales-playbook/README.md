@@ -4,7 +4,7 @@ Sales methodology and deal execution system that combines MEDDPICC + BANT hybrid
 
 ## Key Capabilities
 
-- **MEDDPICC + BANT Hybrid Discovery** -- structured discovery framework that maps every deal against qualification criteria: Metrics (quantified pain), Economic Buyer (budget authority identified), Decision Process (steps mapped), Decision Criteria (evaluation factors known), Paper Process (procurement requirements), Implicate Pain (consequences of inaction), Champion (internal advocate activated), Competition (alternatives mapped). Plus BANT overlay: Budget confirmed, Authority verified, Need validated, Timeline established. Generates a Deal Qualification Score (0-100)
+- **MEDDPICC + BANT Hybrid Discovery** -- structured discovery framework that maps every deal against qualification criteria: Metrics (quantified pain), Economic Buyer (budget authority identified), Decision Process (steps mapped), Decision Criteria (evaluation factors known), Paper Process (procurement requirements), Implicate Pain (consequences of inaction), Champion (internal advocate activated), Competition (alternatives mapped). BANT adds only what MEDDPICC lacks: Budget and Timeline. BANT's Authority is MEDDPICC's Economic Buyer and its Need is Metrics plus Implicate Pain, so they are not scored twice. Generates a Deal Qualification Score (0-100) with `python_runtime.scoring.qualification_score`
 - **Mutual Action Plans** -- auto-generates a shared timeline between you and the prospect. Maps every step from discovery to signed contract: technical evaluation, stakeholder demos, security review, legal review, procurement, implementation planning. Each step has: owner, deadline, dependency, and completion criteria. Exports as shareable document
 - **ROI Calculator with Industry Benchmarks** -- builds prospect-specific ROI models using: their current metrics (manual input or enrichment), your product's impact data (from closed-won case studies), and industry benchmarks (by vertical and company size). Outputs: projected savings, revenue impact, payback period, 3-year NPV. Formats as a shareable PDF or interactive calculator
 - **Competitive Displacement Playbook** -- structured approach for ripping out an incumbent. Phases: 1) Identify dissatisfaction triggers, 2) Quantify switching cost vs staying cost, 3) Build migration timeline, 4) Address risk objections, 5) Reference similar displacement wins. Competitor positioning, pricing intel, and trap questions come from the Revenue Intelligence battlecard rather than being rebuilt here
@@ -61,19 +61,29 @@ OBJECTION_LIBRARY_PATH=~/.sales-playbook/objections/
 |----------|--------|--------------|-------------|-------------|
 | Metrics | 15% | Quantified pain with numbers | Pain identified, not quantified | No pain articulated |
 | Economic Buyer | 15% | Met and engaged | Identified, not met | Unknown |
-| Decision Process | 10% | Steps mapped with timeline | General understanding | Unknown |
+| Decision Process | 10% | Steps and approvers mapped | General understanding | Unknown |
 | Decision Criteria | 10% | Documented evaluation factors | Some criteria known | Unknown |
 | Paper Process | 5% | Procurement steps known | General timeline | Unknown |
 | Implicate Pain | 10% | Cost of inaction calculated | Acknowledged | Not discussed |
 | Champion | 15% | Active advocate, coaching you | Supportive contact | No internal ally |
 | Competition | 10% | Known, strategy in place | Aware of alternatives | Unknown |
-| Budget | 5% | Confirmed and allocated | Discussed | Unknown |
-| Timeline | 5% | Specific date with driver | General timeframe | No urgency |
+| Budget (BANT) | 5% | Confirmed and allocated | Discussed | Unknown |
+| Timeline (BANT) | 5% | Specific date with driver | General timeframe | No urgency |
 
 ```
 Qualification Score = sum(weight * points) * 10
 ```
-Each criterion earns 0, 5, or 10 points and the weights sum to 100%, so the weighted sum (0-10) is scaled by 10 to the 0-100 range used by `QUALIFICATION_THRESHOLD`.
+Each criterion earns 0, 5, or 10 points and the weights sum to 100%, so the weighted sum (0-10) is scaled by 10 to the 0-100 range; 60 is the default bar to advance a deal.
+
+Why ten rows and not twelve: an earlier version scored BANT's Authority and Need on top of Economic Buyer and Metrics/Implicate Pain, and Decision Process's "with timeline" overlapped BANT Timeline. That let one fact (say, "the CFO signs and wants it live in Q3") earn points three times. Each fact now lands in exactly one row: who signs is Economic Buyer, the steps are Decision Process, the date is Timeline.
+
+Worked example: Metrics complete, Economic Buyer partial, Decision Process partial, Decision Criteria complete, Paper Process missing, Implicate Pain partial, Champion complete, Competition partial, Budget partial, Timeline complete:
+
+```
+(0.15*10 + 0.15*5 + 0.10*5 + 0.10*10 + 0.05*0 + 0.10*5 + 0.15*10 + 0.10*5 + 0.05*5 + 0.05*10) * 10 = 70.0
+```
+
+`qualification_score` returns 70.0, above the 60 bar, and lists Paper Process as the gap to close first.
 
 ### ROI Model Framework
 ```

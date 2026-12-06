@@ -12,6 +12,7 @@ from .scoring import (
     blend_scores,
     deliverability_score,
     intent_score,
+    qualification_score,
 )
 from .statistical import (
     confidence_interval,
@@ -39,6 +40,7 @@ __all__ = [
     "blend_scores",
     "deliverability_score",
     "intent_score",
+    "qualification_score",
     "read_csv",
     "write_csv",
     "read_jsonl",
