@@ -20,7 +20,7 @@ Sales intelligence system that transforms call recordings, deal data, and conten
 1. **Data Ingestion** -- pull call recordings (Gong/Chorus), deal data (CRM), content analytics (GA4)
 2. **Call Analysis** -- extract objections, signals, competitors, pricing from transcripts
 3. **Win/Loss Classification** -- tag deals with outcome + contributing factors
-4. **Pattern Analysis** -- run statistical analysis on win/loss factors (chi-square, logistic regression)
+4. **Pattern Analysis** -- for each yes/no factor, build the won/lost 2x2 table and run `python_runtime.statistical.odds_ratio`; report odds ratio, 95% CI, and p as returned (pattern: `examples/win_loss_odds.py`)
 5. **Battlecard Generation** -- compile competitor intel from calls + public sources into structured cards
 6. **Content Mapping** -- link content touches to deal journeys, calculate influence scores
 7. **Pricing Analysis** -- map discount patterns to outcomes, identify sensitivity ranges

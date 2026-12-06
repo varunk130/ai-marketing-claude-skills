@@ -17,6 +17,7 @@ from .scoring import (
 from .statistical import (
     confidence_interval,
     cuped_adjust,
+    odds_ratio,
     prob_b_beats_a,
     sample_size_for_proportion,
     thompson_allocation,
@@ -47,6 +48,7 @@ __all__ = [
     "write_jsonl",
     "confidence_interval",
     "cuped_adjust",
+    "odds_ratio",
     "prob_b_beats_a",
     "sample_size_for_proportion",
     "thompson_allocation",
