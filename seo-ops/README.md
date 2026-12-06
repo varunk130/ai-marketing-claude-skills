@@ -8,7 +8,7 @@ SEO strategy and execution system built for the AI search era. Combines traditio
 - **Topical Authority Mapping** -- builds a graph of your site's topical coverage vs the ideal coverage for your niche. Identifies authority gaps (topics competitors cover that you don't) and authority clusters (where you have depth). Calculates Authority Score per topic cluster (0-100)
 - **Content Cluster Visualization** -- generates pillar-and-spoke content maps. Each cluster has: 1 pillar page, 5-15 supporting articles, internal linking blueprint. Visualizes as a mermaid diagram with link relationships
 - **SERP Feature Opportunity Scoring** -- for each target keyword, identifies which SERP features are available (Featured Snippet, People Also Ask, Knowledge Panel, Image Pack, Video Carousel, Local Pack) and scores your likelihood of winning each based on content format, domain authority, and current rankings
-- **Impact x Confidence Matrix** -- 2D keyword scoring. Impact = (volume * CPC * funnel_weight * trend_direction). Confidence = (1 - difficulty/100) * current_rank_proximity * topical_authority. Generates prioritized action list
+- **Impact x Confidence Matrix** -- 2D keyword scoring. Impact = weighted blend of log(volume), CPC, funnel weight, and trend. Confidence = weighted blend of (1 - difficulty/100), rank proximity, topical authority, and existing content. Both are normalized to 0-10 (see Scoring Methodology). Generates prioritized action list
 - **Keyword Cannibalization Detection** -- finds pages competing for the same keywords. Recommends: merge (combine thin pages), redirect (point weaker to stronger), differentiate (adjust targeting)
 - **Programmatic SEO Scanner** -- identifies opportunities for templatized page creation at scale. Analyzes: data availability, search demand patterns, competitor programmatic pages, estimated pages needed, template structure
 
@@ -94,10 +94,11 @@ existing_content: has relevant page = 8, related page = 4, nothing = 0
 
 ### SERP Feature Win Probability
 ```
-P(feature) = base_probability * authority_modifier * format_modifier
+P(feature) = min(0.95, base_probability * authority_modifier * format_modifier)
 base_probability: current page in top 10 = 0.4, top 20 = 0.2, unranked = 0.05
 authority_modifier: DA > competitor avg = 1.5, equal = 1.0, below = 0.6
 format_modifier: content matches feature format = 2.0, partial = 1.0, mismatch = 0.3
+Cap: the raw product reaches 1.2 (0.4 * 1.5 * 2.0), so it is clamped below 1 to stay a probability
 ```
 
 ## Output Formats
