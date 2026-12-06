@@ -2,7 +2,7 @@
 
 import unittest
 
-from python_runtime.statistical import confidence_interval
+from python_runtime.statistical import confidence_interval, sample_size_for_proportion
 
 
 class ConfidenceIntervalTests(unittest.TestCase):
@@ -22,6 +22,30 @@ class ConfidenceIntervalTests(unittest.TestCase):
     def test_rejects_unsupported_confidence(self):
         with self.assertRaises(ValueError):
             confidence_interval(5, 10, confidence=0.97)
+
+
+class SampleSizeTests(unittest.TestCase):
+    def test_known_value(self):
+        # 5% -> 6% at 95% confidence / 80% power is ~8.2k per arm.
+        self.assertEqual(sample_size_for_proportion(0.05, 0.01), 8161)
+
+    def test_higher_power_needs_more_samples(self):
+        self.assertGreater(
+            sample_size_for_proportion(0.05, 0.01, power=0.9),
+            sample_size_for_proportion(0.05, 0.01, power=0.8),
+        )
+
+    def test_rejects_unsupported_confidence(self):
+        with self.assertRaisesRegex(ValueError, "confidence"):
+            sample_size_for_proportion(0.05, 0.01, confidence=0.97)
+
+    def test_rejects_unsupported_power(self):
+        with self.assertRaisesRegex(ValueError, "power"):
+            sample_size_for_proportion(0.05, 0.01, power=0.95)
+
+    def test_rejects_target_rate_above_one(self):
+        with self.assertRaisesRegex(ValueError, "baseline \\+ mde"):
+            sample_size_for_proportion(0.95, 0.06)
 
 
 if __name__ == "__main__":
