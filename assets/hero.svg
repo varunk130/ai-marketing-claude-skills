@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-label="AI Marketing Claude Skills. 13 marketing-ops skills with scoring algorithms and statistical frameworks.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" role="img" aria-label="AI Marketing Claude Skills. 8 marketing-ops skills with scoring and statistics backed by a tested Python runtime.">
   <defs>
     <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" style="stop-color:#1a0a22"/>
@@ -47,7 +47,7 @@
 
   <text x="156" y="100" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="44" font-weight="800" fill="#ffffff" letter-spacing="-1">AI Marketing Claude Skills</text>
 
-  <text x="156" y="135" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#f5d6f0">13 battle-tested marketing-ops skills with scoring algorithms and statistical frameworks.</text>
+  <text x="156" y="135" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#f5d6f0">8 marketing-ops skills. Scores and statistics computed by a tested, stdlib-only runtime.</text>
 
   <rect x="80" y="170" width="1040" height="1" fill="#ffffff" opacity="0.12"/>
 
@@ -56,36 +56,32 @@
     <!-- SALES & REVENUE -->
     <g>
       <rect width="330" height="140" rx="12" fill="url(#sales)" opacity="0.95"/>
-      <text x="20" y="32" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="2">SALES &amp; REVENUE · 4</text>
+      <text x="20" y="32" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="2">SALES &amp; REVENUE · 3</text>
       <g font-size="13" font-weight="500" fill="#ffeae0">
         <text x="20" y="60">· Sales Pipeline</text>
-        <text x="20" y="80">· Outbound Engine</text>
-        <text x="20" y="100">· Sales Playbook</text>
-        <text x="20" y="120">· Revenue Intelligence</text>
+        <text x="20" y="80">· Sales Playbook</text>
+        <text x="20" y="100">· Revenue Intelligence</text>
       </g>
     </g>
 
     <!-- GROWTH & CONTENT -->
     <g transform="translate(355, 0)">
       <rect width="330" height="140" rx="12" fill="url(#growth)" opacity="0.95"/>
-      <text x="20" y="32" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="2">GROWTH &amp; CONTENT · 5</text>
+      <text x="20" y="32" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="2">GROWTH &amp; CONTENT · 3</text>
       <g font-size="13" font-weight="500" fill="#dcfaf6">
-        <text x="20" y="58">· SEO · Conversion Ops</text>
-        <text x="20" y="78">· Growth Engine</text>
-        <text x="20" y="98">· Content Ops</text>
-        <text x="20" y="118">· Creative Ops</text>
+        <text x="20" y="60">· SEO Ops</text>
+        <text x="20" y="80">· Growth Engine</text>
+        <text x="20" y="100">· Creative Ops</text>
       </g>
     </g>
 
     <!-- OPERATIONS -->
     <g transform="translate(710, 0)">
       <rect width="330" height="140" rx="12" fill="url(#ops)"/>
-      <text x="20" y="32" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="2">OPERATIONS · 4</text>
+      <text x="20" y="32" font-size="12" font-weight="700" fill="#ffffff" letter-spacing="2">OPERATIONS · 2</text>
       <g font-size="13" font-weight="500" fill="#e8e4ff">
         <text x="20" y="60">· Finance Ops</text>
-        <text x="20" y="80">· Podcast Ops</text>
-        <text x="20" y="100">· Team Ops</text>
-        <text x="20" y="120">· Voice Guard</text>
+        <text x="20" y="80">· Voice Guard (quality gate)</text>
       </g>
     </g>
   </g>

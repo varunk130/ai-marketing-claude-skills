@@ -1,240 +1,222 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="AI Marketing Claude Skills — 8 marketing-ops skills with scoring algorithms and statistical frameworks" width="100%"/>
+<img src="assets/hero.svg" alt="AI Marketing Claude Skills: 8 marketing-ops skills with scoring and statistics backed by a tested Python runtime" width="100%"/>
 
-# 🎯 AI Marketing Claude Skills
+# AI Marketing Claude Skills
 
-### AI-Powered Marketing Skills to Automate Operations and Drive Measurable ROI
+### Marketing-ops skills for AI coding agents, with the math in code instead of prose
 
 Built by **[Varun Kulkarni](https://github.com/varunk130)**
 
-**8 battle-tested skills** with scoring algorithms, statistical frameworks, and actionable outputs.
-Built for [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [GitHub Copilot](https://github.com/features/copilot), [Cursor](https://www.cursor.com), OpenAI Codex, and any agent that supports Markdown skill files.
+**8 skills** for experimentation, pipeline, sales execution, and copy quality. Where a skill reports a score or a statistic, a stdlib-only Python runtime computes it and a test pins it.
 
-[![Skills](https://img.shields.io/badge/Skills-8-blue?style=for-the-badge)](#-skill-catalog)
+[![Skills](https://img.shields.io/badge/Skills-8-blue?style=for-the-badge)](#skill-catalog)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
-[![Agent Compatible](https://img.shields.io/badge/Agent-Compatible-purple?style=for-the-badge)](#-compatibility)
 [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=anthropic&logoColor=white&style=for-the-badge)](https://claude.ai/code)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white&style=for-the-badge)](#python-runtime)
-
----
-
-*Turn your AI coding agent into a full-stack marketing operations team.*
 
 </div>
 
 ## Table of Contents
 
-- [What This Is](#-what-this-is)
-- [Quick Start](#-quick-start)
-- [Skill Catalog](#-skill-catalog)
-- [How Skills Work](#-how-skills-work)
-- [Skill Interaction Map](#️-skill-interaction-map)
-- [Compatibility](#-compatibility)
-- [Repository Structure](#-repository-structure)
+- [What This Is](#what-this-is)
+- [Quick Start](#quick-start)
+- [Skill Catalog](#skill-catalog)
+- [What's Executable](#whats-executable)
+- [Design Decisions](#design-decisions)
+- [How Skills Work](#how-skills-work)
+- [Skill Interaction Map](#skill-interaction-map)
+- [Compatibility](#compatibility)
+- [Repository Structure](#repository-structure)
 - [Python Runtime](#python-runtime)
-- [Contributing](#-contributing)
+- [Contributing](#contributing)
 - [Related Work](#related-work)
-- [License](#-license)
+- [License](#license)
 
 ---
 
-## ⚡ What This Is
+## What This Is
 
-Each skill is a **self-contained Markdown file** that transforms your AI coding agent into a specialized marketing operator. No API keys required to start — just point your agent at a skill and give it a natural language command.
+Each skill is a folder with a `SKILL.md` (what the agent loads: triggers and workflow) and a `README.md` (the full method: formulas, defaults, worked examples). Point your agent at a skill and give it a plain-language request.
 
-> **"Run an A/B test on our pricing page"** → Growth Engine activates Bayesian testing framework
+> **"Did variant B win the pricing-page test?"** → Growth Engine calls `prob_b_beats_a` and applies the 90% / 10%-lift decision gate
 >
-> **"Score this lead from Acme Corp"** → Sales Pipeline runs multi-channel intent scoring
+> **"Score this lead from Acme Corp"** → Sales Pipeline runs `intent_score` and `score_lead` and routes the lead
 >
-> **"Audit our landing page for conversions"** → Growth Engine scores 10 conversion dimensions and turns the weakest into test hypotheses
+> **"Can our LinkedIn audience support a creative test?"** → Creative Ops computes the smallest detectable CTR lift before any spend
 
 ---
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
-# 1. Clone the repo
 git clone https://github.com/varunk130/ai-marketing-claude-skills.git
+cd ai-marketing-claude-skills
 
-# 2. Navigate to any skill
-cd ai-marketing-claude-skills/growth-engine
-
-# 3. Read the skill — SKILL.md is what agents load; README.md is the full methodology
-cat SKILL.md README.md
-
-# 4. Tell your AI agent to use it (Claude Code, Copilot, Cursor,
-#    or any Markdown-skill-aware agent)
-#    "Use the growth-engine skill to design an A/B test for our homepage"
-```
-
-### Using with Claude Code
-
-```bash
-# Install every skill into ~/.claude/skills (validates SKILL.md first)
+# Install every skill into ~/.claude/skills (validates each SKILL.md first)
 python -m scripts.install
 
 # Or into a repo for GitHub Copilot
 python -m scripts.install --target .github/skills
 
-# Then just use natural language:
-> "Run a Bayesian A/B test on our checkout flow"
-> "Score and enrich this lead list"
-> "Generate a 90-day content calendar"
+# Check the runtime the skills call into
+python -m unittest discover
+```
+
+Then ask in plain language:
+
+```
+> "Score this test: A had 480 of 12,000 convert, B had 552 of 12,000"
+> "Check deliverability for mail.acme.com before we enroll this list"
+> "Run voice guard on landing-hero.md"
 ```
 
 ---
 
-## 📋 Skill Catalog
+## Skill Catalog
 
-| # | Skill | Key Differentiators | Link |
-|:-:|-------|--------------------|:----:|
-| 1 | **Growth Engine** | Bayesian testing, multi-armed bandits, Controlled-experiment Using Pre-Experiment Data (CUPED) variance reduction, experiment dependency graphs | [→](./growth-engine/) |
-| 2 | **Sales Pipeline** | Multi-channel intent scoring, AI enrichment (Clay/Apollo), predictive logistic regression, champion job tracking | [→](./sales-pipeline/) |
-| 3 | **Search Engine Optimization (SEO)** | Generative Engine Optimization (GEO) / Answer Engine Optimization (AEO), topical authority mapping, Search Engine Results Page (SERP) feature win probability, cannibalization detection | [→](./seo-ops/) |
-| 4 | **Finance Ops** | Cohort Lifetime Value (LTV) / Customer Acquisition Cost (CAC), channel unit economics, Software as a Service (SaaS) magic number, budget allocation optimizer | [→](./finance-ops/) |
-| 5 | **Revenue Intelligence** | Win/loss pattern recognition (chi-square), auto-generated battlecards (single source for Sales Playbook), pricing sensitivity cliff analysis | [→](./revenue-intelligence/) |
-| 6 | **Sales Playbook** | MEDDPICC + BANT hybrid qualification, mutual action plans, Return on Investment (ROI) calculator with Net Present Value (NPV), competitive displacement scoring | [→](./sales-playbook/) |
-| 7 | **Creative Ops** | LinkedIn ad creative testing: 3-angle variant generation, audience-aware sample sizing, sequential / Bayesian / fixed-horizon test selection, post-test diagnostic with angle-level signal | [→](./creative-ops/) |
-
-**Quality gate:** [**Voice Guard**](./voice-guard/) scores any generated copy (0-100) for filler, hype, hedging, em-dash overuse, and flat rhythm, quotes each phrase to fix, reports a Flesch-Kincaid grade, and ranks decaying pages for refresh. Run it on output from the skills above before it ships.
+| # | Skill | What it does | Runtime functions |
+|:-:|-------|--------------|-------------------|
+| 1 | [**Growth Engine**](./growth-engine/) | Bayesian A/B decisions, Thompson-sampling bandits, CUPED, sample sizing, and a landing-page audit that feeds hypotheses | `prob_b_beats_a`, `thompson_allocation`, `cuped_adjust`, `sample_size_for_proportion` |
+| 2 | [**Creative Ops**](./creative-ops/) | LinkedIn ad testing: 3-angle variants, a feasibility check on audience size, Bayesian readout | `sample_size_for_proportion`, `prob_b_beats_a` |
+| 3 | [**Sales Pipeline**](./sales-pipeline/) | Intent and lead scoring with routing, a deliverability gate before any send, champion tracking | `intent_score`, `score_lead`, `deliverability_score` |
+| 4 | [**Sales Playbook**](./sales-playbook/) | MEDDPICC qualification (plus BANT budget and timeline), mutual action plans, ROI/NPV model, discount approval tiers | `qualification_score` |
+| 5 | [**Revenue Intelligence**](./revenue-intelligence/) | Win/loss factor analysis with odds ratios, battlecards (the single source), pricing sensitivity | `odds_ratio` |
+| 6 | [**Voice Guard**](./voice-guard/) | Quality gate for generated copy: voice score, reading grade, content-decay refresh queue | `check_voice`, `readability`, `decay_priority` |
+| 7 | [**SEO Ops**](./seo-ops/) | Keyword scoring, topical authority, SERP features, GEO/AEO readiness, cannibalization | none yet |
+| 8 | [**Finance Ops**](./finance-ops/) | Cohort LTV/CAC, payback, magic number, scenario modelling | none yet |
 
 ---
 
-## 🧠 How Skills Work
+## What's Executable
+
+Be clear about what you are getting:
+
+- **Computed and tested.** Every function in the catalog's last column lives in `python_runtime/`, uses only the standard library, and has unit tests. Three docs are checked against code by tests: the Sales Pipeline weight tables, the Sales Playbook qualification weights, and the Creative Ops sample-size tables. The win/loss example's pasted output is re-run in CI.
+- **Documented, not executed.** SEO Ops and Finance Ops describe formulas the agent applies by hand from your data. Sequential (O'Brien-Fleming) boundaries, logistic-regression deal scoring, and the dependency graph in Growth Engine are described but not implemented here.
+- **Integrations are guidance.** Tools named under "Integration Points" (HubSpot, Gong, GA4, and so on) are where the inputs usually come from. This repo ships no connectors, and blocks of `KEY=value` settings are labelled illustrative because nothing reads them.
+
+A reproducible worked example: [examples/revenue-intelligence-win-loss.md](examples/revenue-intelligence-win-loss.md) runs odds ratios over a seeded synthetic deal export and shows the real output.
+
+---
+
+## Design Decisions
+
+- **Deterministic scoring.** Scores come from fixed formulas and seeded or closed-form statistics, so the same input always gives the same number and a reviewer can trace each point. The agent writes and explains; it does not invent the number. `prob_b_beats_a` uses an exact closed form rather than sampling for this reason.
+- **Human approval before anything is sent.** Skills draft outreach, re-engagement notes, and proposals; a person approves the first batch. Sales Pipeline also refuses to enroll a sequence while the sending domain fails SPF, DKIM, DMARC, or warmup.
+- **No dark patterns.** The landing-page audit awards no points for countdown timers, fake scarcity, exit-intent popups, or confirm-shaming.
+- **Check feasibility before spend.** Creative Ops and Growth Engine compute what a test can detect before it runs, and say so when the answer is "nothing useful".
+- **One owner per concept.** Battlecards live in Revenue Intelligence, champion tracking in Sales Pipeline, discount approval tiers in Sales Playbook. Other skills refer to them instead of restating them.
+- **Stdlib only.** The runtime has no dependencies, so it runs anywhere Python 3.10+ does.
+
+---
+
+## How Skills Work
 
 ```mermaid
 flowchart LR
-    A["💬 You say:<br/><i>'Score this lead'</i>"] --> B["🤖 Agent matches<br/>skill trigger"]
-    B --> C["📖 Skill README<br/>loads framework"]
-    C --> D["⚙️ Agent executes<br/>scoring algorithm"]
-    D --> E["📊 Structured output<br/>delivered"]
-
-    style A fill:#667eea,stroke:#764ba2,color:#fff
-    style B fill:#764ba2,stroke:#667eea,color:#fff
-    style C fill:#667eea,stroke:#764ba2,color:#fff
-    style D fill:#764ba2,stroke:#667eea,color:#fff
-    style E fill:#667eea,stroke:#764ba2,color:#fff
+    A["You ask:<br/><i>'Score this lead'</i>"] --> B["Agent matches<br/>skill trigger"]
+    B --> C["SKILL.md workflow<br/>and README method load"]
+    C --> D["Runtime computes<br/>the score"]
+    D --> E["Agent reports it,<br/>human approves actions"]
 ```
 
-Each skill folder contains a `README.md` that defines:
+Each skill's `README.md` covers:
 
 | Component | What It Covers |
 |-----------|----------------|
-| **Capabilities** | What the skill does and its key features |
+| **Capabilities** | What the skill does |
 | **Workflow** | Step-by-step execution sequence |
-| **Triggers** | Natural language phrases that activate it |
-| **Configuration** | Environment variables and setup |
-| **Methodology** | Scoring frameworks with formulas and algorithms |
+| **Triggers** | Plain-language requests that activate it |
+| **Defaults** | Thresholds and settings the skill assumes |
+| **Methodology** | Formulas, and which runtime function computes each |
 | **Outputs** | Report formats and deliverables |
-| **Integrations** | Tools and platforms it connects with |
+| **Integrations** | Where inputs usually come from |
 
 ---
 
-## 🗺️ Skill Interaction Map
+## Skill Interaction Map
 
-Skills are designed to work independently **or** together. Here's how they connect:
+Skills work alone or together:
 
 ```mermaid
 graph LR
     SP["Sales<br/>Pipeline"] -->|qualified leads| SB["Sales<br/>Playbook"]
-    SB -->|deal intel| RI["Revenue<br/>Intel"]
+    SB -->|deal outcomes| RI["Revenue<br/>Intel"]
     RI -->|battlecards| SB
+    RI -->|winning messages| CR["Creative<br/>Ops"]
 
     SE["SEO"] -->|traffic| GE["Growth<br/>Engine"]
     GE -->|winning variants| VG["Voice<br/>Guard"]
+    CR -->|ad variants| VG
     VG -->|refresh queue| SE
 
     FO["Finance"] -.->|budget| SP
-    FO -.->|ROI data| GE
-
-    style SP fill:#FF6B6B,stroke:#CC5555,color:#fff
-    style SB fill:#FF6B6B,stroke:#CC5555,color:#fff
-    style RI fill:#FF8E72,stroke:#CC7159,color:#fff
-    style SE fill:#4ECDC4,stroke:#3BA39B,color:#fff
-    style GE fill:#4ECDC4,stroke:#3BA39B,color:#fff
-    style VG fill:#45B7AA,stroke:#368A80,color:#fff
-    style FO fill:#7C83FD,stroke:#5F65CC,color:#fff
+    FO -.->|budget| CR
 ```
-
-<div align="center">
 
 | Track | Skills | Flow |
 |:------|:-------|:-----|
-| 🔴 **Sales & Revenue** | Sales Pipeline → Playbook → Revenue Intel | Lead to close loop |
-| 🟢 **Growth & Content** | SEO → Growth Engine → Voice Guard | Traffic to optimization loop |
-| 🔵 **Operations** | Finance | Cross-functional support layer |
-
-</div>
+| **Sales & Revenue** | Sales Pipeline → Sales Playbook → Revenue Intelligence | Lead to close, with win/loss findings fed back |
+| **Growth & Content** | SEO Ops → Growth Engine → Creative Ops | Traffic, tests, and ad creative |
+| **Operations** | Finance Ops · Voice Guard | Budget, and a quality gate on everything that ships |
 
 ---
 
-## 🧰 Compatibility
+## Compatibility
 
-| Agent | Status |
-|-------|--------|
-| Claude Code | ✅ Full support |
-| Cursor | ✅ Full support |
-| OpenAI Codex | ✅ Full support |
-| Windsurf | ✅ Full support |
-| GitHub Copilot | ✅ Full support |
-| Any Markdown-skill agent | ✅ Full support |
+The skills follow the Agent Skills layout: a `SKILL.md` with `name` and `description` frontmatter next to a `README.md`. Claude Code loads that format from `~/.claude/skills`, which is where `python -m scripts.install` puts it, and `--target .github/skills` places the same files for GitHub Copilot. Other agents that read Markdown instructions (Cursor, Codex, Windsurf) can be pointed at the files, but this repo does not test them. `scripts/validate_skills.py` checks the format in CI; it does not run any agent.
 
 ---
 
-## 📁 Repository Structure
+## Repository Structure
 
 ```text
 ai-marketing-claude-skills/
-├── README.md                          ← You are here
-├── growth-engine/README.md            ← Bayesian A/B testing & experimentation
-├── sales-pipeline/README.md           ← Lead scoring, deliverability gate, deal prediction
-├── seo-ops/README.md                  ← SEO + GEO/AEO optimization
-├── finance-ops/README.md              ← Unit economics & budget modeling
-├── revenue-intelligence/README.md     ← Win/loss analysis & battlecards
-├── sales-playbook/README.md           ← Deal execution & methodology
-├── creative-ops/README.md             ← LinkedIn creative variant testing
-├── voice-guard/README.md              ← Copy quality gate, readability, content decay
-├── python_runtime/                    ← Shared scoring, statistical, and IO helpers
-├── examples/                          ← Runnable usage examples
-└── tests/                             ← unittest suite for the runtime
+├── growth-engine/          Bayesian testing, bandits, CUPED, landing-page audit
+├── creative-ops/           LinkedIn creative testing and feasibility
+├── sales-pipeline/         Intent and lead scoring, deliverability gate, champions
+├── sales-playbook/         Qualification, MAPs, ROI, discount tiers
+├── revenue-intelligence/   Win/loss odds ratios, battlecards, pricing
+├── voice-guard/            Copy quality gate, readability, content decay
+├── seo-ops/                SEO and GEO/AEO
+├── finance-ops/            Unit economics and budget modelling
+├── python_runtime/         Scoring, statistics, readability, IO helpers
+├── examples/               Runnable examples and the synthetic deal export
+├── scripts/                install, validate_skills, mde_table
+└── tests/                  unittest suite
 ```
 
 ---
 
 ## Python Runtime
 
-In addition to the skill contracts (Markdown), this repo ships a small `python_runtime/` package with shared scoring, statistical, and IO helpers that skill executors can call into.
+`python_runtime/` holds the code the skills call. Python 3.10+, standard library only.
 
-Requires **Python 3.10+**.
+| Module | Functions |
+|--------|-----------|
+| `statistical` | `prob_b_beats_a`, `thompson_allocation`, `cuped_adjust`, `odds_ratio`, `sample_size_for_proportion`, `confidence_interval`, `welch_t_test` |
+| `scoring` | `intent_score`, `score_lead`, `score_account`, `deliverability_score`, `qualification_score` |
+| `voice` | `check_voice` |
+| `content` | `readability`, `decay_priority` |
+| `io_helpers` | `read_csv`, `write_csv`, `read_jsonl`, `write_jsonl` |
 
 ```bash
-# Run the example
-python examples/run_skill.py
+python -m unittest discover -v           # the test suite
+python examples/run_skill.py             # lead scoring end to end
+python examples/win_loss_odds.py         # win/loss odds ratios on the synthetic CSV
+python -m scripts.mde_table              # regenerate the Creative Ops sample-size tables
 
-# Run the unit tests
-python -m unittest discover -v
-
-# Try the CLI
 python -m python_runtime.cli score-lead --features '{"title_match":80,"engagement":70}'
 python -m python_runtime.cli ci --successes 120 --trials 1000
 python -m python_runtime.cli sample-size --baseline 0.05 --mde 0.01
 ```
 
-**Zero runtime dependencies** — pure Python standard library. Tests use the built-in `unittest` module.
-
 ---
 
-## 🤝 Contributing
+## Contributing
 
-The `main` branch is protected. To contribute:
-
-1. **Fork** the repository
-2. Create a **feature branch** (`git checkout -b feature/my-skill`)
-3. **Commit** your changes
-4. Open a **Pull Request** — all PRs require review and approval before merging
-
-Direct pushes to `main` are not allowed.
+The `main` branch is protected. Fork, create a feature branch, and open a pull request; every PR needs review. CI compiles the code, validates every `SKILL.md`, runs the tests, and runs the example. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -278,16 +260,14 @@ Part of a portfolio of AI agent and skill libraries for product, GTM, and decisi
 
 ---
 
-## 📄 License
+## License
 
-MIT — see [LICENSE](LICENSE) for the full text. Use these skills however you like.
+MIT. See [LICENSE](LICENSE) for the full text.
 
 ---
 
 <div align="center">
 
-*Star ⭐ this repo if these skills save you time.*
-
-**Built by [Varun Kulkarni](https://github.com/varunk130)** · *Can be used in Claude Code, OpenAI Codex, or GitHub Copilot*
+**Built by [Varun Kulkarni](https://github.com/varunk130)**
 
 </div>
