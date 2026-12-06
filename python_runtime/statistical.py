@@ -10,6 +10,11 @@ Z_BY_CONFIDENCE = {
     0.99: 2.576,
 }
 
+Z_BY_POWER = {
+    0.80: 0.842,
+    0.90: 1.282,
+}
+
 
 def confidence_interval(
     successes: int, trials: int, confidence: float = 0.95
@@ -35,8 +40,14 @@ def sample_size_for_proportion(
         raise ValueError("baseline must be in (0,1)")
     if not 0 < mde < 1:
         raise ValueError("mde must be in (0,1)")
-    z_alpha = Z_BY_CONFIDENCE.get(confidence, 1.96)
-    z_beta = {0.8: 0.842, 0.9: 1.282}.get(power, 0.842)
+    if baseline + mde >= 1:
+        raise ValueError("baseline + mde must be < 1")
+    z_alpha = Z_BY_CONFIDENCE.get(confidence)
+    if z_alpha is None:
+        raise ValueError(f"unsupported confidence: {confidence}")
+    z_beta = Z_BY_POWER.get(power)
+    if z_beta is None:
+        raise ValueError(f"unsupported power: {power}")
     p1 = baseline
     p2 = baseline + mde
     p_bar = (p1 + p2) / 2
