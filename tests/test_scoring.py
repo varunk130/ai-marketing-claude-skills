@@ -5,7 +5,9 @@ import unittest
 
 from python_runtime.scoring import (
     DEFAULT_WEIGHTS,
+    DELIVERABILITY_CHECKS,
     blend_scores,
+    deliverability_score,
     score_account,
     score_lead,
 )
@@ -46,6 +48,32 @@ class ScoringTests(unittest.TestCase):
         b = score_lead(ZERO)
         with self.assertRaises(ValueError):
             blend_scores(a, b, weights=[1.0])
+
+
+HEALTHY_DOMAIN = dict(
+    spf=True, dkim=True, dmarc=True, warmup_complete=True,
+    bounce_rate=0.01, spam_complaint_rate=0.0005, reply_rate=0.03, domain_age_days=120,
+)
+
+
+class DeliverabilityTests(unittest.TestCase):
+    def test_points_sum_to_100(self):
+        self.assertEqual(sum(p for p, _ in DELIVERABILITY_CHECKS.values()), 100)
+
+    def test_healthy_domain_scores_100(self):
+        s = deliverability_score(**HEALTHY_DOMAIN)
+        self.assertEqual((s.total, s.ready_to_send, s.failed), (100, True, []))
+
+    def test_missing_dmarc_blocks_sending_despite_high_score(self):
+        s = deliverability_score(**{**HEALTHY_DOMAIN, "dmarc": False})
+        self.assertEqual(s.total, 85)
+        self.assertFalse(s.ready_to_send)
+        self.assertEqual(s.failed, ["dmarc_valid"])
+
+    def test_soft_signals_lower_score_but_do_not_block(self):
+        s = deliverability_score(**{**HEALTHY_DOMAIN, "bounce_rate": 0.04, "domain_age_days": 10})
+        self.assertEqual(s.total, 80)
+        self.assertTrue(s.ready_to_send)
 
 
 if __name__ == "__main__":
