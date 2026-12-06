@@ -3,6 +3,7 @@
 import math
 import random
 from dataclasses import dataclass
+from statistics import NormalDist
 
 
 Z_BY_CONFIDENCE = {
@@ -169,3 +170,44 @@ def cuped_adjust(y: list[float], x: list[float]) -> CupedResult:
     adjusted = [a - theta * (b - mx) for a, b in zip(y, x)]
     reduction = (cov * cov) / (var_x * var_y) if var_y else 0.0
     return CupedResult(adjusted=adjusted, theta=theta, variance_reduction=reduction)
+
+
+@dataclass
+class OddsRatio:
+    odds_ratio: float
+    lower: float
+    upper: float
+    p_value: float
+
+
+def odds_ratio(
+    won_with: int, lost_with: int, won_without: int, lost_without: int,
+    confidence: float = 0.95,
+) -> OddsRatio:
+    """Odds ratio for a 2x2 table with a Woolf (log) confidence interval.
+
+    OR > 1 means deals with the factor are more likely to be won. If any
+    cell is zero, 0.5 is added to every cell (Haldane-Anscombe). The p-value
+    is the two-sided Wald test on log(OR); with small cells prefer an exact
+    test.
+    """
+    cells = [won_with, lost_with, won_without, lost_without]
+    if any(c < 0 for c in cells):
+        raise ValueError("counts must be >= 0")
+    if (won_with + lost_with) == 0 or (won_without + lost_without) == 0:
+        raise ValueError("each group needs at least one deal")
+    z = Z_BY_CONFIDENCE.get(confidence)
+    if z is None:
+        raise ValueError(f"unsupported confidence: {confidence}")
+    if 0 in cells:
+        cells = [c + 0.5 for c in cells]
+    a, b, c, d = cells
+    log_or = math.log((a * d) / (b * c))
+    se = math.sqrt(1 / a + 1 / b + 1 / c + 1 / d)
+    p = 2 * (1 - NormalDist().cdf(abs(log_or) / se))
+    return OddsRatio(
+        odds_ratio=math.exp(log_or),
+        lower=math.exp(log_or - z * se),
+        upper=math.exp(log_or + z * se),
+        p_value=p,
+    )

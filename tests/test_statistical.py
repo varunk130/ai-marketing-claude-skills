@@ -7,6 +7,7 @@ import unittest
 from python_runtime.statistical import (
     confidence_interval,
     cuped_adjust,
+    odds_ratio,
     prob_b_beats_a,
     sample_size_for_proportion,
     thompson_allocation,
@@ -144,6 +145,29 @@ class CupedTests(unittest.TestCase):
     def test_rejects_constant_covariate(self):
         with self.assertRaises(ValueError):
             cuped_adjust([1.0, 2.0, 3.0], [5.0, 5.0, 5.0])
+
+
+class OddsRatioTests(unittest.TestCase):
+    def test_known_table(self):
+        # OR = (20*20)/(10*10) = 4, log SE = sqrt(0.3)
+        r = odds_ratio(20, 10, 10, 20)
+        self.assertAlmostEqual(r.odds_ratio, 4.0)
+        self.assertAlmostEqual(r.lower, 1.367, places=3)
+        self.assertAlmostEqual(r.upper, 11.703, places=3)
+        self.assertAlmostEqual(r.p_value, 0.0114, places=4)
+
+    def test_no_association(self):
+        r = odds_ratio(10, 10, 10, 10)
+        self.assertAlmostEqual(r.odds_ratio, 1.0)
+        self.assertAlmostEqual(r.p_value, 1.0)
+
+    def test_zero_cell_uses_haldane_correction(self):
+        r = odds_ratio(5, 0, 3, 4)
+        self.assertAlmostEqual(r.odds_ratio, (5.5 * 4.5) / (0.5 * 3.5))
+
+    def test_rejects_empty_group(self):
+        with self.assertRaises(ValueError):
+            odds_ratio(0, 0, 3, 4)
 
 
 if __name__ == "__main__":

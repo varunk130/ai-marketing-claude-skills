@@ -76,7 +76,7 @@ engagement_depth: time on page, scroll depth, return visits
 - Method: Chi-square test for categorical factors, logistic regression for continuous
 - Minimum sample: 30 deals per segment
 - Significance threshold: p < 0.05
-- Effect size reporting: odds ratio with 95% confidence interval
+- Effect size reporting: odds ratio with 95% confidence interval, computed by `python_runtime.statistical.odds_ratio`. See the [worked win/loss example](../examples/revenue-intelligence-win-loss.md) for real output on a synthetic 120-deal export
 - Factors tested: industry, company size, deal size, competitor present, champion seniority, number of stakeholders, sales cycle length, discount depth, content touches
 
 ### Pricing Sensitivity
