@@ -24,12 +24,12 @@ LinkedIn ad creative testing and iteration engine. Closes the loop performance m
    Each variant includes: headline, intro line (first 150 chars), CTA, visual brief, and the *single hypothesis* it tests
 3. **Test Structure Design**:
    - Map each variant to a budget split (typically equal allocation unless a control needs protection)
-   - Compute MDE for the audience size at 80% power, α = 0.05
-   - Pick stopping rule (Sequential / Bayesian / Fixed Horizon) based on weekly impressions
+   - Compute the smallest detectable lift for the audience at 80% power, α = 0.05 with `python_runtime.statistical.sample_size_for_proportion`; if it is above what the variants could plausibly achieve, stop and recommend fewer arms or a wider audience
+   - Use a fixed-horizon window with a Bayesian readout by default; consider sequential stopping only for large audiences
 4. **Pre-Mortem** - list the top 3 failure modes with mitigations (e.g., "Audience too narrow → MDE > 30% → relax interest filters or extend test 2 weeks")
 5. **Live Monitoring Plan** - daily KPIs to watch (CTR, CPL, frequency), early-stop triggers, and which variant gets cut first if budget reallocation is needed
 6. **Post-Test Diagnostic**:
-   - Winning variant + statistical confidence (posterior probability if Bayesian, p-value if frequentist)
+   - Winning variant + `prob_b_beats_a(...)` posterior probability (or p-value if the window was pre-registered as frequentist)
    - Angle-level signal: did one of the 3 strategic angles dominate? If yes, that's a *learning*, not just a win
    - Segment cuts: did the win hold across job titles / company sizes, or was it driven by one segment?
    - Next-iteration recommendation: which winning element to lock in and which dimension to test next

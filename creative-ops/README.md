@@ -9,7 +9,7 @@ Pairs naturally with **Sales Pipeline** (audience signals from intent scoring) a
 - **3-Angle Variant Generation** - every brief produces 6 creative variants across 3 distinct strategic angles (Problem/Solution, Social Proof, Contrarian). No "10 variations of the same headline" trap.
 - **Audience-Aware Sample Sizing** - minimum detectable effect (MDE) is computed against the *actual* LinkedIn audience size you provide, with realistic CTR baselines per industry. Flags tests that need a wider audience or a larger MDE before launch.
 - **Multi-Layer A/B Structure** - separates *creative* tests (visual + copy) from *targeting* tests (audience + placement). Prevents the most common LinkedIn mistake: changing both at once and learning nothing.
-- **Significance Threshold Calculator** - picks the right alpha and stopping rule for the audience size. Smaller audiences (<5k impressions/wk) get sequential testing with O'Brien-Fleming boundaries; larger audiences get fixed-horizon Bayesian.
+- **Feasibility Check Before Spend** - computes the smallest lift the audience can detect in the test window. If that lift is unrealistic, the skill says so and recommends fewer arms, a wider audience, or a higher-rate metric instead of launching a test that cannot conclude.
 - **Post-Test Diagnostic** - not just "winner / loser" but *why*: which angle won, which segment drove the lift, and which insight should propagate to the next test.
 - **Creative Decay Watcher** - tracks CTR / CPL drift on running ads and flags when creative fatigue starts (typically 3-4× frequency on LinkedIn) so refresh cycles aren't reactive.
 - **Pre-Mortem on the Brief** - surfaces the 3 most likely reasons the test will fail to declare a winner, *before* spend starts.
@@ -24,12 +24,12 @@ Pairs naturally with **Sales Pipeline** (audience signals from intent scoring) a
    Each variant includes: headline, intro line (first 150 chars), CTA, visual brief, and the *single hypothesis* it tests
 3. **Test Structure Design**:
    - Map each variant to a budget split (typically equal allocation unless a control needs protection)
-   - Compute MDE for the audience size at 80% power, α = 0.05
-   - Pick stopping rule (Sequential / Bayesian / Fixed Horizon) based on weekly impressions
+   - Compute the smallest detectable lift for the audience at 80% power, α = 0.05 (`sample_size_for_proportion`); if it is above what the variants could plausibly achieve, stop and say so
+   - Use a fixed-horizon window with a Bayesian readout by default; consider sequential stopping only for large audiences
 4. **Pre-Mortem** - list the top 3 failure modes with mitigations (e.g., "Audience too narrow → MDE > 30% → relax interest filters or extend test 2 weeks")
 5. **Live Monitoring Plan** - daily KPIs to watch (CTR, CPL, frequency), early-stop triggers, and which variant gets cut first if budget reallocation is needed
 6. **Post-Test Diagnostic**:
-   - Winning variant + statistical confidence (posterior probability if Bayesian, p-value if frequentist)
+   - Winning variant + `prob_b_beats_a` posterior probability (or p-value if the window was pre-registered as frequentist)
    - Angle-level signal: did one of the 3 strategic angles dominate? If yes, that's a *learning*, not just a win
    - Segment cuts: did the win hold across job titles / company sizes, or was it driven by one segment?
    - Next-iteration recommendation: which winning element to lock in and which dimension to test next
@@ -49,24 +49,43 @@ Pairs naturally with **Sales Pipeline** (audience signals from intent scoring) a
 | Framework | Used When |
 |-----------|-----------|
 | **3-Angle Variant Generation** | Every brief - guarantees strategic diversity, not just copy variation |
-| **Sequential Testing (O'Brien-Fleming)** | Audience < 5k weekly impressions; allows early stopping without inflating false positives |
-| **Bayesian (Beta-Binomial)** | Audience ≥ 5k weekly impressions; reports posterior probability of winner |
+| **Bayesian (Beta-Binomial)** | Default readout: `prob_b_beats_a` gives the posterior probability that a variant's CTR beats control |
 | **Fixed-Horizon Frequentist** | Pre-committed test windows for stakeholder reporting |
-| **CUPED Variance Reduction** | When historical CTR data is available for the audience |
+| **Sequential (O'Brien-Fleming)** | Large audiences only, when stopping early on a big effect would save real budget. It does not help small audiences: O'Brien-Fleming spends almost no alpha at early looks and needs slightly *more* total sample than a fixed-horizon test |
+| **Thompson Sampling** | Always-on creative rotation after the test, via `thompson_allocation` |
+| **CUPED Variance Reduction** | Rarely useful here: impression-level CTR has no per-user pre-period metric. Applies to per-account metrics such as conversions per account |
 
-## Sample Size Heuristics (LinkedIn-Specific)
+## Sample Size: What LinkedIn Audiences Can Actually Detect
 
-These are the defaults the skill applies before any audience-specific adjustment:
+Generated by `python -m scripts.mde_table` from `sample_size_for_proportion`; a test fails if this section drifts from the script.
 
-| Audience Size (weekly impressions) | Min MDE Detectable | Test Duration |
-|-----------------------------------:|-------------------:|---------------|
-| < 2,000 | 50% (very large lifts only) | 4+ weeks, Sequential |
-| 2,000-5,000 | 30% | 3 weeks, Sequential |
-| 5,000-20,000 | 15-20% | 2 weeks, Bayesian |
-| 20,000-100,000 | 8-12% | 1-2 weeks, Bayesian |
-| > 100,000 | 5% | 1 week, Fixed Horizon |
+<!-- mde-table:start -->
+Impressions needed **per arm** (95% confidence, 80% power):
 
-The skill always produces an *audience-specific* MDE based on actual baseline CTR - these defaults are the floor.
+| Baseline CTR | 5% lift | 10% lift | 20% lift | 30% lift | 50% lift |
+|---:|---:|---:|---:|---:|---:|
+| 0.4% | 1,602,897 | 410,456 | 107,478 | 49,929 | 19,529 |
+| 0.5% | 1,280,998 | 328,019 | 85,888 | 39,897 | 15,604 |
+| 1.0% | 637,199 | 163,143 | 42,706 | 19,833 | 7,752 |
+
+Smallest relative CTR lift a **2-arm** test can detect at a 0.5% baseline:
+
+| Weekly impressions (all arms) | 1 wk | 2 wk | 4 wk |
+|---:|---:|---:|---:|
+| 2,000 | 270% | 169% | 110% |
+| 5,000 | 147% | 96% | 64% |
+| 20,000 | 64% | 44% | 30% |
+| 100,000 | 27% | 18% | 13% |
+| 500,000 | 11% | 8% | 6% |
+<!-- mde-table:end -->
+
+How to read it:
+
+- At a 0.5% CTR, detecting a 5% relative lift needs about **1.28M impressions per arm**. Most B2B LinkedIn audiences never get there, so creative tests should aim for big, angle-level differences, not headline tweaks.
+- Below roughly 20k weekly impressions, even a 4-week test can only see lifts of 30% or more. At that size, run fewer arms, broaden targeting, or judge on a higher-rate metric (landing-page conversions per click) and treat the CTR result as directional.
+- The second table assumes 2 arms. Six variants split traffic six ways: per-arm impressions drop to a third of the 2-arm case, so test the 3 angles first (one variant each) and the within-angle variants after.
+
+The skill always computes the audience-specific number from the actual baseline CTR and weekly impressions you give it; the tables are for orientation.
 
 ## Output Structure
 
