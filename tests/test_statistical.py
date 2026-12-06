@@ -7,6 +7,7 @@ from python_runtime.statistical import (
     confidence_interval,
     prob_b_beats_a,
     sample_size_for_proportion,
+    thompson_allocation,
 )
 
 
@@ -82,6 +83,34 @@ class ProbBBeatsATests(unittest.TestCase):
     def test_rejects_fractional_prior_alpha(self):
         with self.assertRaises(ValueError):
             prob_b_beats_a(1, 10, 2, 10, prior=(0.5, 0.5))
+
+
+class ThompsonAllocationTests(unittest.TestCase):
+    def test_shares_sum_to_one(self):
+        shares = thompson_allocation([(40, 1000), (52, 1000), (45, 1000)])
+        self.assertAlmostEqual(sum(shares), 1.0, places=9)
+
+    def test_is_deterministic_for_a_seed(self):
+        arms = [(40, 1000), (52, 1000)]
+        self.assertEqual(thompson_allocation(arms, seed=3), thompson_allocation(arms, seed=3))
+
+    def test_agrees_with_exact_probability_of_being_best(self):
+        share_b = thompson_allocation([(100, 1000), (130, 1000)], draws=20000)[1]
+        self.assertAlmostEqual(share_b, prob_b_beats_a(100, 1000, 130, 1000), delta=0.01)
+
+    def test_no_data_splits_evenly(self):
+        for share in thompson_allocation([(0, 0)] * 3, draws=30000):
+            self.assertAlmostEqual(share, 1 / 3, delta=0.02)
+
+    def test_uncertain_arm_keeps_exploration_traffic(self):
+        # Arm 3 has 10x less data; its wide posterior earns it traffic
+        # even though its observed rate is not the best.
+        shares = thompson_allocation([(40, 1000), (52, 1000), (5, 100)])
+        self.assertGreater(shares[2], 0.2)
+
+    def test_rejects_single_arm(self):
+        with self.assertRaises(ValueError):
+            thompson_allocation([(1, 10)])
 
 
 if __name__ == "__main__":

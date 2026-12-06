@@ -1,6 +1,7 @@
 """Statistical helpers for A/B tests, sample sizing, and CIs."""
 
 import math
+import random
 
 
 Z_BY_CONFIDENCE = {
@@ -104,3 +105,35 @@ def prob_b_beats_a(
             - base
         )
     return min(1.0, max(0.0, total))
+
+
+def thompson_allocation(
+    arms: list[tuple[int, int]],
+    draws: int = 10000,
+    seed: int = 0,
+    prior: tuple[float, float] = (1.0, 1.0),
+) -> list[float]:
+    """Traffic share per arm under Thompson sampling.
+
+    `arms` is a list of (successes, trials). Each draw samples every arm's
+    Beta posterior and credits the arm with the highest sample; the share of
+    draws an arm wins is the share of the next batch of traffic it gets. This
+    is also each arm's Monte Carlo probability of being best. There is no
+    epsilon: exploration comes from posterior uncertainty, so arms with little
+    data keep getting traffic until their posterior narrows.
+    """
+    if len(arms) < 2:
+        raise ValueError("need at least two arms")
+    if draws <= 0:
+        raise ValueError("draws must be > 0")
+    for s, n in arms:
+        if n < 0 or not 0 <= s <= n:
+            raise ValueError("need 0 <= successes <= trials")
+    a0, b0 = prior
+    rng = random.Random(seed)
+    params = [(a0 + s, b0 + n - s) for s, n in arms]
+    wins = [0] * len(arms)
+    for _ in range(draws):
+        samples = [rng.betavariate(a, b) for a, b in params]
+        wins[samples.index(max(samples))] += 1
+    return [w / draws for w in wins]
