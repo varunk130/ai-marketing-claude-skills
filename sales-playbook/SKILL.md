@@ -25,7 +25,7 @@ Sales methodology and deal execution system that combines MEDDPICC + BANT hybrid
 4. **Post-Call Analysis** -- score transcript against framework, identify gaps and signals
 5. **ROI Model** -- build prospect-specific ROI calculator with industry benchmarks
 6. **Mutual Action Plan** -- generate shared timeline with all milestones to close
-7. **Competitive Strategy** -- if competitor identified, activate displacement playbook
+7. **Competitive Strategy** -- if a competitor is identified, pull its battlecard from Revenue Intelligence and build the displacement plan
 8. **Proposal Creation** -- tiered proposal with value-based pricing and ROI justification
 9. **Objection Prep** -- pre-load likely objections with prepared responses
 10. **Deal Review** -- weekly pipeline review with qualification scores and risk flags
