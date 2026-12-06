@@ -10,9 +10,11 @@ from python_runtime.scoring import (
     DELIVERABILITY_CHECKS,
     INTENT_CHANNEL_WEIGHTS,
     INTENT_SIGNAL_POINTS,
+    QUALIFICATION_WEIGHTS,
     blend_scores,
     deliverability_score,
     intent_score,
+    qualification_score,
     score_account,
     score_lead,
 )
@@ -132,6 +134,41 @@ class IntentScoreTests(unittest.TestCase):
     def test_rejects_unknown_signal(self):
         with self.assertRaises(ValueError):
             intent_score({"website": {"pricng_page"}})
+
+
+PLAYBOOK = Path(__file__).resolve().parent.parent / "sales-playbook" / "README.md"
+EXAMPLE_DEAL = {
+    "metrics": "complete", "economic_buyer": "partial", "decision_process": "partial",
+    "decision_criteria": "complete", "paper_process": "missing", "implicate_pain": "partial",
+    "champion": "complete", "competition": "partial", "budget": "partial", "timeline": "complete",
+}
+
+
+class QualificationTests(unittest.TestCase):
+    def test_weights_sum_to_one(self):
+        self.assertAlmostEqual(sum(QUALIFICATION_WEIGHTS.values()), 1.0)
+
+    def test_bant_authority_and_need_are_not_scored_twice(self):
+        self.assertNotIn("authority", QUALIFICATION_WEIGHTS)
+        self.assertNotIn("need", QUALIFICATION_WEIGHTS)
+
+    def test_readme_weights_match_code(self):
+        rows = re.findall(r"^\| ([A-Z][\w ()]+?) \| (\d+)% \|", PLAYBOOK.read_text(encoding="utf-8"), re.MULTILINE)
+        doc = {re.sub(r" \(BANT\)$", "", n).lower().replace(" ", "_"): int(w) / 100 for n, w in rows}
+        self.assertEqual(doc, QUALIFICATION_WEIGHTS)
+
+    def test_worked_example(self):
+        r = qualification_score(EXAMPLE_DEAL)
+        self.assertEqual(r["score"], 70.0)
+        self.assertEqual(r["gaps"][0], "paper_process")
+
+    def test_all_complete_is_100_and_empty_is_0(self):
+        self.assertEqual(qualification_score({c: "complete" for c in QUALIFICATION_WEIGHTS})["score"], 100.0)
+        self.assertEqual(qualification_score({})["score"], 0.0)
+
+    def test_rejects_unknown_level(self):
+        with self.assertRaises(ValueError):
+            qualification_score({"metrics": "mostly"})
 
 
 if __name__ == "__main__":

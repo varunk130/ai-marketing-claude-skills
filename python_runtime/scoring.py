@@ -156,3 +156,41 @@ def intent_score(signals: dict[str, set[str] | list[str]]) -> dict[str, object]:
     total = round(sum(INTENT_CHANNEL_WEIGHTS[c] * channels.get(c, 0) for c in INTENT_CHANNEL_WEIGHTS), 2)
     route = "sales" if total > HIGH_INTENT else "nurture" if total >= MEDIUM_INTENT else "marketing"
     return {"total": total, "route": route, "channels": channels}
+
+
+# MEDDPICC plus the two BANT items MEDDPICC lacks. BANT Authority and Need are
+# deliberately absent: they are Economic Buyer and Metrics/Implicate Pain.
+QUALIFICATION_WEIGHTS: dict[str, float] = {
+    "metrics": 0.15,
+    "economic_buyer": 0.15,
+    "decision_process": 0.10,
+    "decision_criteria": 0.10,
+    "paper_process": 0.05,
+    "implicate_pain": 0.10,
+    "champion": 0.15,
+    "competition": 0.10,
+    "budget": 0.05,
+    "timeline": 0.05,
+}
+QUALIFICATION_POINTS = {"complete": 10, "partial": 5, "missing": 0}
+
+
+def qualification_score(status: dict[str, str]) -> dict[str, object]:
+    """Deal qualification 0..100 from criterion -> complete | partial | missing.
+
+    Criteria left out count as missing. Returns the score and the gaps
+    (missing first, then partial), each list ordered by weight.
+    """
+    unknown = set(status) - set(QUALIFICATION_WEIGHTS)
+    if unknown:
+        raise ValueError(f"unknown criteria: {sorted(unknown)}")
+    total = 0.0
+    for criterion, weight in QUALIFICATION_WEIGHTS.items():
+        level = status.get(criterion, "missing")
+        if level not in QUALIFICATION_POINTS:
+            raise ValueError(f"{criterion}: {level!r} is not complete, partial, or missing")
+        total += weight * QUALIFICATION_POINTS[level]
+    by_weight = sorted(QUALIFICATION_WEIGHTS, key=lambda c: -QUALIFICATION_WEIGHTS[c])
+    gaps = [c for c in by_weight if status.get(c, "missing") == "missing"]
+    gaps += [c for c in by_weight if status.get(c) == "partial"]
+    return {"score": round(total * 10, 2), "gaps": gaps}

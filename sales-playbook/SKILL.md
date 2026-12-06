@@ -19,7 +19,7 @@ Sales methodology and deal execution system that combines MEDDPICC + BANT hybrid
 - Deal review for this week
 
 ## Workflow
-1. **Deal Qualification** -- run MEDDPICC + BANT assessment, generate qualification score
+1. **Deal Qualification** -- rate each MEDDPICC criterion plus BANT Budget and Timeline as complete / partial / missing and run `python_runtime.scoring.qualification_score`; do not score BANT Authority or Need separately (they are Economic Buyer and Metrics)
 2. **Discovery Prep** -- generate question framework based on prospect industry and deal stage
 3. **Discovery Call** -- guide conversation through qualification criteria with real-time checklist
 4. **Post-Call Analysis** -- score transcript against framework, identify gaps and signals
