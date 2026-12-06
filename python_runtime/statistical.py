@@ -69,3 +69,38 @@ def welch_t_test(
     if se == 0:
         return 0.0
     return (mean_a - mean_b) / se
+
+
+def _log_beta(a: float, b: float) -> float:
+    return math.lgamma(a) + math.lgamma(b) - math.lgamma(a + b)
+
+
+def prob_b_beats_a(
+    successes_a: int, trials_a: int,
+    successes_b: int, trials_b: int,
+    prior: tuple[float, float] = (1.0, 1.0),
+) -> float:
+    """P(rate_B > rate_A) under independent Beta-Binomial posteriors.
+
+    Exact closed form (Evan Miller's sum), so the answer is deterministic and
+    needs no sampling. The prior's alpha must be a whole number, which holds
+    for the default Beta(1, 1); the loop runs alpha_B times.
+    """
+    for s, n in ((successes_a, trials_a), (successes_b, trials_b)):
+        if n <= 0 or not 0 <= s <= n:
+            raise ValueError("need 0 <= successes <= trials and trials > 0")
+    a0, b0 = prior
+    if a0 <= 0 or b0 <= 0 or a0 != int(a0):
+        raise ValueError("prior must be (positive integer alpha, positive beta)")
+    alpha_a, beta_a = a0 + successes_a, b0 + trials_a - successes_a
+    alpha_b, beta_b = a0 + successes_b, b0 + trials_b - successes_b
+    base = _log_beta(alpha_a, beta_a)
+    total = 0.0
+    for i in range(int(alpha_b)):
+        total += math.exp(
+            _log_beta(alpha_a + i, beta_a + beta_b)
+            - math.log(beta_b + i)
+            - _log_beta(1 + i, beta_b)
+            - base
+        )
+    return min(1.0, max(0.0, total))
