@@ -17,6 +17,8 @@ def confidence_interval(
     """Wald confidence interval for a single proportion."""
     if trials <= 0:
         raise ValueError("trials must be > 0")
+    if not 0 <= successes <= trials:
+        raise ValueError("successes must be between 0 and trials")
     z = Z_BY_CONFIDENCE.get(confidence)
     if z is None:
         raise ValueError(f"unsupported confidence: {confidence}")
