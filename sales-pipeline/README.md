@@ -10,6 +10,7 @@ End-to-end pipeline automation from anonymous website visitor to closed deal. Co
 - **7-Layer Suppression Cascade** -- prevents wasted outreach: existing customer check, active deal check, recent outreach check, do-not-contact list, competitor employee filter, bounced email filter, unsubscribe check
 - **Champion Tracking** -- monitors key contacts via LinkedIn. When a champion leaves their company, alerts you with their new role and company for re-engagement
 - **Deal Velocity Alerts** -- flags deals that stall beyond stage-specific thresholds (e.g., Discovery > 14 days, Proposal > 7 days)
+- **Deliverability Gate** -- scores each sending domain 0-100 with `python_runtime.scoring.deliverability_score` and blocks sequence enrollment until SPF, DKIM, DMARC, and warmup all pass
 - **ICP Auto-Learning** -- analyzes patterns in approved vs rejected leads monthly. Adjusts ICP weights based on actual conversion data
 
 ## Workflow
@@ -20,7 +21,7 @@ End-to-end pipeline automation from anonymous website visitor to closed deal. Co
 4. **Suppression Check** -- run through 7-layer cascade
 5. **ICP Match** -- score against ideal customer profile (industry, size, tech stack, geography)
 6. **Route Decision** -- high intent (>70) to sales, medium (40-70) to nurture, low (<40) to marketing
-7. **Sequence Enrollment** -- auto-enroll in appropriate outreach sequence
+7. **Sequence Enrollment** -- check the deliverability gate, then queue the first batch for human approval; nothing is sent without it
 8. **Deal Monitoring** -- track velocity, engagement, champion movement
 9. **Predictive Scoring** -- update win probability weekly as deal progresses
 10. **ICP Feedback Loop** -- monthly analysis of what converted vs what didn't
@@ -34,6 +35,7 @@ End-to-end pipeline automation from anonymous website visitor to closed deal. Co
 - "Train deal scoring model"
 - "Who changed jobs this week?"
 - "Update ICP weights"
+- "Check deliverability for [domain]"
 
 ## Configuration
 
@@ -65,6 +67,16 @@ LinkedIn signals: viewed profile (15pts), liked post (10pts), commented (25pts),
 Call signals: inbound call (40pts), demo booked (50pts), referred by customer (10pts)
 ```
 
+### Deliverability Score (0-100)
+```
+Score = SPF_valid(15) + DKIM_valid(15) + DMARC_valid(15) + warmup_complete(15) +
+        bounce_rate_under_2pct(10) + spam_complaints_under_0.1pct(10) +
+        reply_rate_over_2pct(10) + domain_older_than_30d(10)
+```
+The first four checks are hard requirements: if any fails, `ready_to_send` is False whatever the total. A domain with everything except DMARC scores 85 and still cannot send. The 2% bounce and 0.1% complaint lines follow the bulk-sender limits Gmail and Yahoo published in 2024; the reply-rate and domain-age lines are monitoring signals, not hard rules.
+
+Send limits while a domain is healthy: 50 cold emails per inbox per day, at most 12 touches per prospect across channels in 30 days.
+
 ### Predictive Deal Score
 - Model: L2-regularized logistic regression
 - Features: deal_size, cycle_days, stakeholder_count, competitor_mentioned, engagement_velocity, industry_match, champion_seniority
@@ -74,6 +86,7 @@ Call signals: inbound call (40pts), demo booked (50pts), referred by customer (1
 ## Output Formats
 
 - **Lead Scorecard** -- enriched profile with intent score, ICP match, recommended action
+- **Domain Health Report** -- deliverability score, failed checks, and whether the domain may send
 - **Pipeline Dashboard** -- deals by stage with velocity indicators (green/yellow/red)
 - **Champion Alert** -- Markdown notification with old role, new role, recommended outreach
 - **ICP Drift Report** -- monthly comparison of ICP vs actual conversions with weight adjustments
@@ -84,6 +97,7 @@ Call signals: inbound call (40pts), demo booked (50pts), referred by customer (1
 - HubSpot / Salesforce / Pipedrive (CRM)
 - Clay / Apollo / Clearbit (enrichment)
 - Instantly / Smartlead / Lemlist (sequences)
+- Google Postmaster Tools (spam complaint rate, domain reputation)
 - LinkedIn Sales Navigator (champion tracking)
 - Slack (alerts and digests)
 - PostgreSQL (historical deal data)

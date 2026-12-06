@@ -1,6 +1,6 @@
 ---
 name: sales-pipeline
-description: 'End-to-end pipeline automation from anonymous website visitor to closed deal. Use when: score this lead, enrich [company name], check suppression for [email], show stalled deals, train deal scoring model, who changed jobs this week?.'
+description: 'End-to-end pipeline automation from anonymous website visitor to closed deal. Use when: score this lead, enrich [company name], check suppression for [email], show stalled deals, train deal scoring model, who changed jobs this week?, check deliverability for [domain].'
 ---
 
 # Sales Pipeline
@@ -15,6 +15,7 @@ End-to-end pipeline automation from anonymous website visitor to closed deal. Co
 - Train deal scoring model
 - Who changed jobs this week?
 - Update ICP weights
+- Check deliverability for [domain]
 
 ## Workflow
 1. **Visitor Identification** -- capture anonymous visitors via reverse IP lookup or pixel tracking
@@ -23,7 +24,7 @@ End-to-end pipeline automation from anonymous website visitor to closed deal. Co
 4. **Suppression Check** -- run through 7-layer cascade
 5. **ICP Match** -- score against ideal customer profile (industry, size, tech stack, geography)
 6. **Route Decision** -- high intent (>70) to sales, medium (40-70) to nurture, low (<40) to marketing
-7. **Sequence Enrollment** -- auto-enroll in appropriate outreach sequence
+7. **Sequence Enrollment** -- run `deliverability_score` for the sending domain; if `ready_to_send` is False stop and report the failed checks. Otherwise queue the first batch for human approval
 8. **Deal Monitoring** -- track velocity, engagement, champion movement
 9. **Predictive Scoring** -- update win probability weekly as deal progresses
 10. **ICP Feedback Loop** -- monthly analysis of what converted vs what didn't
