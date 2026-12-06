@@ -1,6 +1,16 @@
-"""Example: run the lead-scoring skill end-to-end."""
+"""Example: run the lead-scoring skill end-to-end.
 
-from python_runtime import score_lead, score_account
+    python examples/run_skill.py
+"""
+
+import sys
+from pathlib import Path
+
+# Running the file directly puts examples/ (not the repo root) on sys.path,
+# so make the python_runtime package importable either way.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from python_runtime import score_lead, score_account  # noqa: E402
 
 
 def main() -> None:
