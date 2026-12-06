@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from scripts.validate_skills import parse_frontmatter, validate
+from scripts.validate_skills import parse_frontmatter, skill_dirs, validate
 
 GOOD = (
     "---\nname: demo-skill\ndescription: 'Does a thing. Use when: you need the thing.'\n---\n\n"
@@ -69,6 +69,25 @@ class ValidateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             make_skill(Path(tmp), "demo-skill", GOOD + extra)
             self.assertEqual(validate(Path(tmp)), [])
+
+    def test_flags_skill_missing_from_root_catalog(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            make_skill(Path(tmp), "demo-skill", GOOD)
+            (Path(tmp) / "README.md").write_text("# Catalog\n")
+            self.assertIn("README.md: skill catalog does not link ./demo-skill/", validate(Path(tmp)))
+
+    def test_flags_catalog_link_to_removed_skill(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            make_skill(Path(tmp), "demo-skill", GOOD)
+            (Path(tmp) / "README.md").write_text("[demo](./demo-skill/) [old](./old-skill/)\n")
+            self.assertEqual(validate(Path(tmp)), ["README.md links to missing file './old-skill/'"])
+
+    def test_repository_ships_the_expected_skills(self):
+        self.assertEqual(
+            [d.name for d in skill_dirs()],
+            ["creative-ops", "finance-ops", "growth-engine", "revenue-intelligence",
+             "sales-pipeline", "sales-playbook", "seo-ops", "voice-guard"],
+        )
 
     def test_accepts_valid_skill(self):
         with tempfile.TemporaryDirectory() as tmp:

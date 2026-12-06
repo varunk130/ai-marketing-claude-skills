@@ -1,4 +1,4 @@
-"""Validate every skill folder: SKILL.md frontmatter, required sections, and links.
+"""Validate every skill folder (SKILL.md frontmatter, sections, links) and the README catalog.
 
 Stdlib only, so it runs anywhere the tests run. Exits non-zero on any error.
 
@@ -92,6 +92,20 @@ def validate(root: Path = ROOT) -> list[str]:
             errors.append(f"{d.name}: description is {len(desc)} chars (max {MAX_DESCRIPTION})")
         elif "use when" not in desc.lower():
             errors.append(f"{d.name}: description should say when to use the skill ('Use when: ...')")
+    errors += catalog_errors(root)
+    return errors
+
+
+def catalog_errors(root: Path = ROOT) -> list[str]:
+    """The top-level README must link every skill folder and no missing one."""
+    readme = root / "README.md"
+    if not readme.exists():
+        return []
+    errors = [f"README.md links to missing file {t!r}" for t in broken_links(readme)]
+    text = readme.read_text(encoding="utf-8")
+    for d in skill_dirs(root):
+        if f"](./{d.name}/)" not in text:
+            errors.append(f"README.md: skill catalog does not link ./{d.name}/")
     return errors
 
 
