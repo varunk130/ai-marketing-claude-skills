@@ -2,6 +2,7 @@
 
 import math
 import random
+from dataclasses import dataclass
 
 
 Z_BY_CONFIDENCE = {
@@ -137,3 +138,34 @@ def thompson_allocation(
         samples = [rng.betavariate(a, b) for a, b in params]
         wins[samples.index(max(samples))] += 1
     return [w / draws for w in wins]
+
+
+@dataclass
+class CupedResult:
+    adjusted: list[float]
+    theta: float
+    variance_reduction: float  # fraction of variance removed, equals corr(Y, X)^2
+
+
+def cuped_adjust(y: list[float], x: list[float]) -> CupedResult:
+    """CUPED: Y_adj = Y - theta * (X - mean(X)), theta = cov(Y, X) / var(X).
+
+    `x` is each user's pre-experiment value of the metric (or a correlated
+    covariate). Compute theta on control and treatment pooled, then compare
+    arm means of `adjusted` with any test you would run on raw Y. The mean is
+    unchanged; only noise drops, by corr(Y, X)^2.
+    """
+    if len(y) != len(x):
+        raise ValueError("y and x must be the same length")
+    if len(y) < 2:
+        raise ValueError("need at least two observations")
+    mx, my = sum(x) / len(x), sum(y) / len(y)
+    var_x = sum((v - mx) ** 2 for v in x)
+    var_y = sum((v - my) ** 2 for v in y)
+    if var_x == 0:
+        raise ValueError("covariate has zero variance")
+    cov = sum((a - my) * (b - mx) for a, b in zip(y, x))
+    theta = cov / var_x
+    adjusted = [a - theta * (b - mx) for a, b in zip(y, x)]
+    reduction = (cov * cov) / (var_x * var_y) if var_y else 0.0
+    return CupedResult(adjusted=adjusted, theta=theta, variance_reduction=reduction)
