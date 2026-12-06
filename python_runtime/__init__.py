@@ -16,6 +16,10 @@ from .statistical import (
     sample_size_for_proportion,
     welch_t_test,
 )
+from .content import (
+    decay_priority,
+    readability,
+)
 from .io_helpers import (
     read_csv,
     write_csv,
@@ -35,4 +39,6 @@ __all__ = [
     "confidence_interval",
     "sample_size_for_proportion",
     "welch_t_test",
+    "readability",
+    "decay_priority",
 ]
