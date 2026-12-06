@@ -26,3 +26,5 @@ jobs:
         run: python -m scripts.validate_skills
       - name: Run unit tests
         run: python -m unittest discover -v
+      - name: Run example
+        run: python examples/run_skill.py
