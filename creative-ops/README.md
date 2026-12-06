@@ -80,5 +80,5 @@ Each brief produces:
 ## Pairs With
 
 - **Sales Pipeline** - feed intent-scored audiences into LinkedIn Matched Audiences for higher-precision targeting
-- **Conversion** - landing-page CRO audit ensures the post-click experience matches the ad promise
+- **Growth Engine** - landing-page audit ensures the post-click experience matches the ad promise
 - **Revenue Intelligence** - closed-won data feeds back into "which messaging actually moved deals" so creative learning loops connect to revenue, not just CTR
