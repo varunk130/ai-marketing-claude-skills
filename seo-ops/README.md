@@ -36,7 +36,9 @@ SEO strategy and execution system built for the AI search era. Combines traditio
 - "Generate topical authority map"
 - "Find programmatic SEO opportunities"
 
-## Configuration
+## Configuration (illustrative)
+
+> **Illustrative only.** Nothing in this repository reads these variables. They list the inputs and defaults the agent should ask for or assume; state different values in your request to override them.
 
 ```
 GSC_CREDENTIALS_PATH=~/.seo-ops/gsc-creds.json

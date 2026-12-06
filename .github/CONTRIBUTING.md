@@ -42,7 +42,7 @@ Every skill README should include these sections:
 | Key Capabilities | Yes | Bullet list of what the skill does |
 | Workflow | Yes | Numbered step-by-step execution flow |
 | Activation Triggers | Yes | Natural language phrases that invoke the skill |
-| Configuration | Yes | Environment variables and settings |
+| Configuration | No | Defaults the skill assumes. Only list environment variables that code actually reads; otherwise label the block illustrative |
 | Scoring Methodology | Yes | Algorithms and formulas with clear documentation |
 | Output Formats | Yes | What deliverables the skill produces |
 | Integration Points | Yes | Tools and platforms the skill connects with |
