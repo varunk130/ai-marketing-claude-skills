@@ -15,6 +15,7 @@ from .statistical import (
     confidence_interval,
     prob_b_beats_a,
     sample_size_for_proportion,
+    thompson_allocation,
     welch_t_test,
 )
 from .content import (
@@ -40,6 +41,7 @@ __all__ = [
     "confidence_interval",
     "prob_b_beats_a",
     "sample_size_for_proportion",
+    "thompson_allocation",
     "welch_t_test",
     "readability",
     "decay_priority",
