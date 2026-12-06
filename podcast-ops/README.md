@@ -16,7 +16,7 @@ Podcast growth and content multiplication system that goes beyond episode-to-pos
 
 1. **Episode Ingestion** -- upload audio/video or provide RSS feed URL. Auto-transcribe via Whisper
 2. **Content Atom Extraction** -- identify quotable moments, frameworks, stories, data points, hot takes
-3. **Viral Scoring** -- score each atom: (Novelty * 0.30) + (Controversy * 0.25) + (Utility * 0.25) + (Emotion * 0.20)
+3. **Viral Scoring** -- score each atom 0-100: ((Novelty * 0.30) + (Controversy * 0.25) + (Utility * 0.25) + (Emotion * 0.20)) * 10
 4. **Multi-Platform Generation** -- create 25+ content pieces with platform-specific formatting
 5. **Audiogram/Clip Selection** -- pick top 10 moments with timestamps for audio and video clips
 6. **Publishing Calendar** -- schedule content pieces across platforms over 7-14 days
@@ -69,7 +69,10 @@ CROSS_PROMO_MIN_AUDIENCE_OVERLAP=0.20
 
 ### Viral Potential Score (0-100)
 ```
-Viral = (Novelty * 0.30) + (Controversy * 0.25) + (Utility * 0.25) + (Emotion * 0.20)
+Viral = ((Novelty * 0.30) + (Controversy * 0.25) + (Utility * 0.25) + (Emotion * 0.20)) * 10
+
+Each factor is scored 1-10, so the weighted sum (1-10) is scaled by 10 to land on
+the same 0-100 scale as VIRAL_SCORE_THRESHOLD.
 
 Novelty: never-heard-before insight (10), fresh angle (7), known-but-well-said (4), common knowledge (1)
 Controversy: challenges conventional wisdom (10), strong opinion (7), nuanced take (4), consensus view (1)
