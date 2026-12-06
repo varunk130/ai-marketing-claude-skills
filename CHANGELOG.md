@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Table of Contents in the README for faster navigation.
 - `SKILL.md` for all 13 skills so Claude Code, Copilot, and other agents can load them directly.
 - `scripts/validate_skills.py` frontmatter validator, wired into CI.
+- `scripts/validate_skills.py` also checks that each `SKILL.md` has `## When to Use` and `## Workflow` sections and that relative links in skill folders resolve.
 - `scripts/install.py` to install skills into `~/.claude/skills` or a repo's `.github/skills`.
 - Voice Guard quality gate (`voice-guard/`, `python_runtime/voice.py`) for scoring generated copy.
 

@@ -1,4 +1,4 @@
-"""Validate SKILL.md frontmatter for every skill folder.
+"""Validate every skill folder: SKILL.md frontmatter, required sections, and links.
 
 Stdlib only, so it runs anywhere the tests run. Exits non-zero on any error.
 
@@ -14,6 +14,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 NAME_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 MAX_DESCRIPTION = 1024
+REQUIRED_SECTIONS = ("When to Use", "Workflow")
+LINK_RE = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
+FENCE_RE = re.compile(r"^```.*?^```", re.MULTILINE | re.DOTALL)
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -37,6 +40,24 @@ def parse_frontmatter(text: str) -> dict[str, str]:
     return fields
 
 
+def missing_sections(text: str) -> list[str]:
+    """Required `## ` headings that the SKILL.md body does not contain."""
+    return [s for s in REQUIRED_SECTIONS if not re.search(rf"^## {re.escape(s)}\s*$", text, re.MULTILINE)]
+
+
+def broken_links(md: Path) -> list[str]:
+    """Relative Markdown link targets in `md` that do not exist on disk."""
+    text = FENCE_RE.sub("", md.read_text(encoding="utf-8"))
+    broken = []
+    for target in LINK_RE.findall(text):
+        if target.startswith(("http://", "https://", "mailto:", "#")):
+            continue
+        path = target.split("#", 1)[0]
+        if path and not (md.parent / path).exists():
+            broken.append(target)
+    return broken
+
+
 def skill_dirs(root: Path = ROOT) -> list[Path]:
     """Folders that ship a README.md skill definition are expected to ship a SKILL.md."""
     return sorted(p.parent for p in root.glob("*/README.md") if not p.parent.name.startswith("."))
@@ -49,8 +70,14 @@ def validate(root: Path = ROOT) -> list[str]:
         if not skill.exists():
             errors.append(f"{d.name}: missing SKILL.md")
             continue
+        text = skill.read_text(encoding="utf-8")
+        for section in missing_sections(text):
+            errors.append(f"{d.name}: SKILL.md is missing a '## {section}' section")
+        for md in sorted(d.glob("*.md")):
+            for target in broken_links(md):
+                errors.append(f"{d.name}: {md.name} links to missing file {target!r}")
         try:
-            fm = parse_frontmatter(skill.read_text(encoding="utf-8"))
+            fm = parse_frontmatter(text)
         except ValueError as e:
             errors.append(f"{d.name}: {e}")
             continue

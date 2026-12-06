@@ -6,7 +6,11 @@ from pathlib import Path
 
 from scripts.validate_skills import parse_frontmatter, validate
 
-GOOD = "---\nname: demo-skill\ndescription: 'Does a thing. Use when: you need the thing.'\n---\n\n# Demo\n"
+GOOD = (
+    "---\nname: demo-skill\ndescription: 'Does a thing. Use when: you need the thing.'\n---\n\n"
+    "# Demo\n\n## When to Use\n- You need the thing\n\n## Workflow\n1. Do it\n\n"
+    "See [README.md](README.md).\n"
+)
 
 
 def make_skill(root: Path, folder: str, skill_md: str | None) -> None:
@@ -48,6 +52,23 @@ class ValidateTests(unittest.TestCase):
             make_skill(Path(tmp), "demo-skill", "---\nname: demo-skill\ndescription: Does a thing.\n---\n")
             errors = validate(Path(tmp))
             self.assertTrue(any("Use when" in e for e in errors))
+
+    def test_flags_missing_required_section(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            make_skill(Path(tmp), "demo-skill", GOOD.replace("## Workflow", "## Steps"))
+            self.assertIn("demo-skill: SKILL.md is missing a '## Workflow' section", validate(Path(tmp)))
+
+    def test_flags_broken_relative_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            make_skill(Path(tmp), "demo-skill", GOOD + "\nSee [guide](GUIDE.md#intro).\n")
+            errors = validate(Path(tmp))
+            self.assertIn("demo-skill: SKILL.md links to missing file 'GUIDE.md#intro'", errors)
+
+    def test_ignores_links_in_code_fences_and_external_urls(self):
+        extra = "\n```\n[x](missing.md)\n```\n[site](https://example.com) [top](#demo)\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            make_skill(Path(tmp), "demo-skill", GOOD + extra)
+            self.assertEqual(validate(Path(tmp)), [])
 
     def test_accepts_valid_skill(self):
         with tempfile.TemporaryDirectory() as tmp:

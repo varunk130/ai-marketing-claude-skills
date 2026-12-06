@@ -25,7 +25,7 @@ jobs:
       - name: Compile-check Python files
         run: |
           python -m compileall -q python_runtime scripts tests examples
-      - name: Validate SKILL.md frontmatter
+      - name: Validate skills (frontmatter, sections, links)
         run: python -m scripts.validate_skills
       - name: Run unit tests
         run: python -m unittest discover -v
