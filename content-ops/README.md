@@ -65,7 +65,7 @@ BRAND_VOICE_MIN_SCORE=85
 
 ### Readability Score
 - Flesch-Kincaid: 0.39 * (words/sentences) + 11.8 * (syllables/words) - 15.59
-- Dale-Chall: 0.1579 * (difficult_words/words * 100) + 0.0496 * (words/sentences)
+- Dale-Chall: 0.1579 * (difficult_words/words * 100) + 0.0496 * (words/sentences), plus 3.6365 when difficult words exceed 5% of words
 - Combined grade: weighted average with Flesch-Kincaid at 0.6, Dale-Chall at 0.4
 
 ### Content Decay Priority Score
