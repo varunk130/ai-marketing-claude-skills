@@ -20,7 +20,7 @@ Podcast growth and content multiplication system that goes beyond episode-to-pos
 ## Workflow
 1. **Episode Ingestion** -- upload audio/video or provide RSS feed URL. Auto-transcribe via Whisper
 2. **Content Atom Extraction** -- identify quotable moments, frameworks, stories, data points, hot takes
-3. **Viral Scoring** -- score each atom: (Novelty * 0.30) + (Controversy * 0.25) + (Utility * 0.25) + (Emotion * 0.20)
+3. **Viral Scoring** -- score each atom 0-100: ((Novelty * 0.30) + (Controversy * 0.25) + (Utility * 0.25) + (Emotion * 0.20)) * 10
 4. **Multi-Platform Generation** -- create 25+ content pieces with platform-specific formatting
 5. **Audiogram/Clip Selection** -- pick top 10 moments with timestamps for audio and video clips
 6. **Publishing Calendar** -- schedule content pieces across platforms over 7-14 days
