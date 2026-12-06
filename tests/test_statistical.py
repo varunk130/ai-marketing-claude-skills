@@ -1,8 +1,13 @@
 """Tests for the statistical helpers."""
 
+import random
 import unittest
 
-from python_runtime.statistical import confidence_interval, sample_size_for_proportion
+from python_runtime.statistical import (
+    confidence_interval,
+    prob_b_beats_a,
+    sample_size_for_proportion,
+)
 
 
 class ConfidenceIntervalTests(unittest.TestCase):
@@ -46,6 +51,37 @@ class SampleSizeTests(unittest.TestCase):
     def test_rejects_target_rate_above_one(self):
         with self.assertRaisesRegex(ValueError, "baseline \\+ mde"):
             sample_size_for_proportion(0.95, 0.06)
+
+
+class ProbBBeatsATests(unittest.TestCase):
+    def test_known_value(self):
+        # 10.0% vs 13.0% on 1,000 users each, Beta(1,1) prior.
+        self.assertAlmostEqual(prob_b_beats_a(100, 1000, 130, 1000), 0.9822, places=4)
+
+    def test_identical_data_is_a_coin_flip(self):
+        self.assertAlmostEqual(prob_b_beats_a(50, 1000, 50, 1000), 0.5, places=9)
+
+    def test_complement(self):
+        p = prob_b_beats_a(5, 40, 9, 40)
+        q = prob_b_beats_a(9, 40, 5, 40)
+        self.assertAlmostEqual(p + q, 1.0, places=9)
+
+    def test_matches_seeded_monte_carlo(self):
+        rng = random.Random(42)
+        draws = 20000
+        wins = sum(
+            rng.betavariate(1 + 9, 1 + 31) > rng.betavariate(1 + 5, 1 + 35)
+            for _ in range(draws)
+        )
+        self.assertAlmostEqual(prob_b_beats_a(5, 40, 9, 40), wins / draws, delta=0.01)
+
+    def test_rejects_bad_counts(self):
+        with self.assertRaises(ValueError):
+            prob_b_beats_a(11, 10, 5, 10)
+
+    def test_rejects_fractional_prior_alpha(self):
+        with self.assertRaises(ValueError):
+            prob_b_beats_a(1, 10, 2, 10, prior=(0.5, 0.5))
 
 
 if __name__ == "__main__":

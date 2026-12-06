@@ -13,6 +13,7 @@ from .scoring import (
 )
 from .statistical import (
     confidence_interval,
+    prob_b_beats_a,
     sample_size_for_proportion,
     welch_t_test,
 )
@@ -37,6 +38,7 @@ __all__ = [
     "read_jsonl",
     "write_jsonl",
     "confidence_interval",
+    "prob_b_beats_a",
     "sample_size_for_proportion",
     "welch_t_test",
     "readability",
