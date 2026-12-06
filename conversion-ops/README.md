@@ -57,7 +57,7 @@ MIN_SOCIAL_PROOF_COUNT=3            # minimum testimonials/logos required
 | CTA Visibility | 10 | Above fold, contrast ratio >4.5:1, action verb |
 | Social Proof | 10 | Testimonials, logos, case studies, numbers |
 | Trust Signals | 10 | Security badges, guarantees, privacy links |
-| Page Speed | 10 | LCP <2.5s, CLS <0.1, FID <100ms |
+| Page Speed | 10 | LCP <2.5s, CLS <0.1, INP <200ms |
 | Visual Hierarchy | 10 | F-pattern or Z-pattern layout, whitespace |
 | Urgency/Scarcity | 10 | Deadlines, limited spots, countdown timers |
 | Form Optimization | 10 | Field count, progressive profiling, autofill |
