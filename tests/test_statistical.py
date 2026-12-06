@@ -1,10 +1,12 @@
 """Tests for the statistical helpers."""
 
 import random
+import statistics
 import unittest
 
 from python_runtime.statistical import (
     confidence_interval,
+    cuped_adjust,
     prob_b_beats_a,
     sample_size_for_proportion,
     thompson_allocation,
@@ -111,6 +113,37 @@ class ThompsonAllocationTests(unittest.TestCase):
     def test_rejects_single_arm(self):
         with self.assertRaises(ValueError):
             thompson_allocation([(1, 10)])
+
+
+class CupedTests(unittest.TestCase):
+    def setUp(self):
+        rng = random.Random(1)
+        self.x = [rng.gauss(10, 3) for _ in range(5000)]
+        # Outcome = 0.8 * pre-period value + independent noise.
+        self.y = [0.8 * v + rng.gauss(0, 2) for v in self.x]
+
+    def test_recovers_theta(self):
+        self.assertAlmostEqual(cuped_adjust(self.y, self.x).theta, 0.8, delta=0.03)
+
+    def test_reduction_matches_observed_variance_drop(self):
+        r = cuped_adjust(self.y, self.x)
+        observed = 1 - statistics.pvariance(r.adjusted) / statistics.pvariance(self.y)
+        self.assertAlmostEqual(r.variance_reduction, observed, places=9)
+        # Theory: 0.8^2*9 / (0.8^2*9 + 4) = 0.59
+        self.assertAlmostEqual(r.variance_reduction, 0.59, delta=0.03)
+
+    def test_mean_is_preserved(self):
+        r = cuped_adjust(self.y, self.x)
+        self.assertAlmostEqual(statistics.fmean(r.adjusted), statistics.fmean(self.y), places=9)
+
+    def test_uncorrelated_covariate_removes_almost_nothing(self):
+        rng = random.Random(2)
+        noise = [rng.gauss(0, 1) for _ in self.y]
+        self.assertLess(cuped_adjust(self.y, noise).variance_reduction, 0.01)
+
+    def test_rejects_constant_covariate(self):
+        with self.assertRaises(ValueError):
+            cuped_adjust([1.0, 2.0, 3.0], [5.0, 5.0, 5.0])
 
 
 if __name__ == "__main__":

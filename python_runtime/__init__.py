@@ -13,6 +13,7 @@ from .scoring import (
 )
 from .statistical import (
     confidence_interval,
+    cuped_adjust,
     prob_b_beats_a,
     sample_size_for_proportion,
     thompson_allocation,
@@ -39,6 +40,7 @@ __all__ = [
     "read_jsonl",
     "write_jsonl",
     "confidence_interval",
+    "cuped_adjust",
     "prob_b_beats_a",
     "sample_size_for_proportion",
     "thompson_allocation",
