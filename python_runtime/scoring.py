@@ -59,5 +59,7 @@ def blend_scores(*scores: LeadScore, weights: list[float] | None = None) -> Lead
     if not scores:
         return LeadScore(total=0.0, band=_band(0.0))
     weights = weights or [1.0 / len(scores)] * len(scores)
+    if len(weights) != len(scores):
+        raise ValueError(f"got {len(weights)} weights for {len(scores)} scores")
     total = round(sum(s.total * w for s, w in zip(scores, weights)), 2)
     return LeadScore(total=total, band=_band(total))
