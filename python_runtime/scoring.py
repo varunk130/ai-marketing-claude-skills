@@ -117,3 +117,42 @@ def deliverability_score(
     failed = [k for k, ok in passed.items() if not ok]
     ready = all(passed[k] for k, (_, hard) in DELIVERABILITY_CHECKS.items() if hard)
     return DeliverabilityScore(total=total, ready_to_send=ready, failed=failed)
+
+
+# Intent: each channel scores 0..100 from the signals observed, then the
+# channels are blended. These tables are the ones documented in
+# sales-pipeline/README.md; tests/test_scoring.py checks the two agree.
+INTENT_CHANNEL_WEIGHTS: dict[str, float] = {
+    "website": 0.35,
+    "email": 0.25,
+    "linkedin": 0.25,
+    "calls": 0.15,
+}
+INTENT_SIGNAL_POINTS: dict[str, dict[str, int]] = {
+    "website": {"pricing_page": 30, "case_studies": 20, "docs": 10, "return_visit": 20, "three_plus_pages": 20},
+    "email": {"opened_3_plus": 20, "clicked_cta": 30, "replied": 40, "forwarded": 10},
+    "linkedin": {"viewed_profile": 15, "liked_post": 10, "commented": 25, "connected": 20, "messaged": 30},
+    "calls": {"inbound_call": 40, "demo_booked": 50, "customer_referral": 10},
+}
+HIGH_INTENT, MEDIUM_INTENT = 70, 40
+
+
+def intent_score(signals: dict[str, set[str] | list[str]]) -> dict[str, object]:
+    """Blend observed signals into a 0..100 intent score and a route.
+
+    `signals` maps channel -> names of signals seen, e.g.
+    {"website": {"pricing_page", "return_visit"}, "calls": {"demo_booked"}}.
+    Unknown channels or signal names raise, so typos cannot score silently.
+    """
+    channels: dict[str, int] = {}
+    for channel, seen in signals.items():
+        if channel not in INTENT_SIGNAL_POINTS:
+            raise ValueError(f"unknown channel: {channel}")
+        table = INTENT_SIGNAL_POINTS[channel]
+        unknown = set(seen) - set(table)
+        if unknown:
+            raise ValueError(f"unknown {channel} signals: {sorted(unknown)}")
+        channels[channel] = sum(table[s] for s in set(seen))
+    total = round(sum(INTENT_CHANNEL_WEIGHTS[c] * channels.get(c, 0) for c in INTENT_CHANNEL_WEIGHTS), 2)
+    route = "sales" if total > HIGH_INTENT else "nurture" if total >= MEDIUM_INTENT else "marketing"
+    return {"total": total, "route": route, "channels": channels}

@@ -1,13 +1,18 @@
 """Tests for the scoring module."""
 
 import math
+import re
 import unittest
+from pathlib import Path
 
 from python_runtime.scoring import (
     DEFAULT_WEIGHTS,
     DELIVERABILITY_CHECKS,
+    INTENT_CHANNEL_WEIGHTS,
+    INTENT_SIGNAL_POINTS,
     blend_scores,
     deliverability_score,
+    intent_score,
     score_account,
     score_lead,
 )
@@ -74,6 +79,59 @@ class DeliverabilityTests(unittest.TestCase):
         s = deliverability_score(**{**HEALTHY_DOMAIN, "bounce_rate": 0.04, "domain_age_days": 10})
         self.assertEqual(s.total, 80)
         self.assertTrue(s.ready_to_send)
+
+
+README = Path(__file__).resolve().parent.parent / "sales-pipeline" / "README.md"
+DOC_CHANNELS = {"Website": "website", "Email": "email", "LinkedIn": "linkedin", "Call": "calls"}
+
+HOT_LEAD = {
+    "website": {"pricing_page", "case_studies", "return_visit", "three_plus_pages"},
+    "email": {"opened_3_plus", "clicked_cta", "replied"},
+    "linkedin": {"connected", "commented"},
+    "calls": {"demo_booked"},
+}
+
+
+class IntentScoreTests(unittest.TestCase):
+    def test_each_channel_sums_to_100(self):
+        for channel, table in INTENT_SIGNAL_POINTS.items():
+            with self.subTest(channel=channel):
+                self.assertEqual(sum(table.values()), 100)
+
+    def test_readme_signal_points_match_code(self):
+        text = README.read_text(encoding="utf-8")
+        for label, channel in DOC_CHANNELS.items():
+            line = re.search(rf"^{label} signals: (.*)$", text, re.MULTILINE).group(1)
+            doc_points = sorted(int(p) for p in re.findall(r"\((\d+)pts\)", line))
+            with self.subTest(channel=channel):
+                self.assertEqual(doc_points, sorted(INTENT_SIGNAL_POINTS[channel].values()))
+
+    def test_readme_channel_weights_match_code(self):
+        text = README.read_text(encoding="utf-8")
+        formula = re.search(r"^Intent = (.*)$", text, re.MULTILINE).group(1)
+        doc = {DOC_CHANNELS.get(n, n.lower()): float(w) for n, w in re.findall(r"\((\w+) \* ([\d.]+)\)", formula)}
+        self.assertEqual(doc, INTENT_CHANNEL_WEIGHTS)
+
+    def test_readme_lead_weights_match_code(self):
+        text = README.read_text(encoding="utf-8")
+        doc = {k: float(w) for k, w in re.findall(r"^\| (\w+) \| ([\d.]+) \|$", text, re.MULTILINE)}
+        self.assertEqual(doc, DEFAULT_WEIGHTS)
+
+    def test_worked_example(self):
+        r = intent_score(HOT_LEAD)
+        self.assertEqual(r["channels"], {"website": 90, "email": 90, "linkedin": 45, "calls": 50})
+        self.assertEqual((r["total"], r["route"]), (72.75, "sales"))
+        lead = score_lead({"title_match": 90, "company_size": 70, "industry_match": 80,
+                           "intent_signal": r["total"], "engagement": 70, "tech_stack_match": 50})
+        self.assertEqual((lead.total, lead.band), (75.05, "B"))
+
+    def test_low_intent_routes_to_marketing(self):
+        r = intent_score({"website": {"pricing_page", "docs"}, "email": {"opened_3_plus"}})
+        self.assertEqual((r["total"], r["route"]), (19.0, "marketing"))
+
+    def test_rejects_unknown_signal(self):
+        with self.assertRaises(ValueError):
+            intent_score({"website": {"pricng_page"}})
 
 
 if __name__ == "__main__":

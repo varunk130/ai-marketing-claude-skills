@@ -37,35 +37,55 @@ End-to-end pipeline automation from anonymous website visitor to closed deal. Co
 - "Update ICP weights"
 - "Check deliverability for [domain]"
 
-## Configuration
+## Defaults
 
-```
-ENRICHMENT_PROVIDER=clay            # clay | apollo | clearbit
-CRM_PROVIDER=hubspot               # hubspot | salesforce | pipedrive
-INTENT_WEIGHTS_WEBSITE=0.35
-INTENT_WEIGHTS_EMAIL=0.25
-INTENT_WEIGHTS_LINKEDIN=0.25
-INTENT_WEIGHTS_CALLS=0.15
-HIGH_INTENT_THRESHOLD=70
-MEDIUM_INTENT_THRESHOLD=40
-DEAL_VELOCITY_DISCOVERY_DAYS=14
-DEAL_VELOCITY_PROPOSAL_DAYS=7
-DEAL_VELOCITY_NEGOTIATION_DAYS=10
-CHAMPION_TRACKING_ENABLED=true
-ICP_LEARNING_CADENCE=monthly
-```
+Nothing in this skill reads environment variables. These are the values the runtime uses; change them by passing different weights to the functions or stating them in the request.
+
+| Setting | Default | Where it lives |
+|---------|---------|----------------|
+| Intent channel weights | website 0.35, email 0.25, LinkedIn 0.25, calls 0.15 | `INTENT_CHANNEL_WEIGHTS` |
+| Routing | > 70 sales, 40-70 nurture, < 40 marketing | `HIGH_INTENT`, `MEDIUM_INTENT` |
+| Stall thresholds | Discovery 14 days, Proposal 7, Negotiation 10 | applied by the agent from deal stage dates |
 
 ## Scoring Methodology
+
+All three scores below are computed by `python_runtime.scoring`. The tables here are checked against the code by `tests/test_scoring.py`, so they cannot drift.
 
 ### Intent Score (0-100)
 ```
 Intent = (Website * 0.35) + (Email * 0.25) + (LinkedIn * 0.25) + (Calls * 0.15)
 
-Website signals: pricing page (30pts), case studies (15pts), docs (10pts), return visit (15pts), 3+ pages (10pts)
+Website signals: pricing page (30pts), case studies (20pts), docs (10pts), return visit (20pts), 3+ pages (20pts)
 Email signals: opened 3+ (20pts), clicked CTA (30pts), replied (40pts), forwarded (10pts)
 LinkedIn signals: viewed profile (15pts), liked post (10pts), commented (25pts), connected (20pts), messaged (30pts)
 Call signals: inbound call (40pts), demo booked (50pts), referred by customer (10pts)
 ```
+Each channel's signal points sum to 100, so every channel is on the same 0-100 scale before weighting. Run it with `intent_score({"website": {"pricing_page", ...}, ...})`.
+
+### Lead Score (0-100)
+
+`score_lead` combines fit and intent. Each input is 0-100; `intent_signal` is the intent score above.
+
+| Feature | Weight |
+|---------|-------:|
+| title_match | 0.25 |
+| intent_signal | 0.20 |
+| company_size | 0.15 |
+| industry_match | 0.15 |
+| engagement | 0.15 |
+| tech_stack_match | 0.10 |
+
+Bands: A ≥ 80, B 60-79, C 40-59, D < 40.
+
+### Worked Example
+
+A visitor viewed pricing and case studies, came back, and read 3+ pages (website 90); opened 3+ emails, clicked, and replied (email 90); connected and commented on LinkedIn (45); booked a demo (calls 50).
+
+```
+Intent = 90*0.35 + 90*0.25 + 45*0.25 + 50*0.15 = 72.75  -> route: sales
+```
+
+With title 90, size 70, industry 80, engagement 70, and tech stack 50, `score_lead` returns **75.05, band B**. A second visitor who only saw pricing and docs and opened 3 emails scores 19.0 and goes to marketing.
 
 ### Deliverability Score (0-100)
 ```
