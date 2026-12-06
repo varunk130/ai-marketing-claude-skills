@@ -8,7 +8,7 @@ End-to-end pipeline automation from anonymous website visitor to closed deal. Co
 - **AI Lead Enrichment Pipeline** -- auto-enriches leads via Clay, Apollo, or Clearbit. Pulls firmographics (revenue, headcount, funding), technographics (tech stack), and contact data (title, seniority, department)
 - **Predictive Deal Scoring** -- logistic regression model trained on your closed-won/closed-lost deals. Features: deal size, sales cycle length, number of stakeholders, competitor mentions, engagement velocity. Outputs win probability (0-100%)
 - **7-Layer Suppression Cascade** -- prevents wasted outreach: existing customer check, active deal check, recent outreach check, do-not-contact list, competitor employee filter, bounced email filter, unsubscribe check
-- **Champion Tracking** -- monitors key contacts via LinkedIn. When a champion leaves their company, alerts you with their new role and company for re-engagement
+- **Champion Tracking** -- the one place champions are tracked. Watches champions, references, and power users via LinkedIn. When one moves to a new company, alerts the owner with the new role, drafts a re-engagement note for human review, and adds the new company to the pipeline as a warm lead
 - **Deal Velocity Alerts** -- flags deals that stall beyond stage-specific thresholds (e.g., Discovery > 14 days, Proposal > 7 days)
 - **Deliverability Gate** -- scores each sending domain 0-100 with `python_runtime.scoring.deliverability_score` and blocks sequence enrollment until SPF, DKIM, DMARC, and warmup all pass
 - **ICP Auto-Learning** -- analyzes patterns in approved vs rejected leads monthly. Adjusts ICP weights based on actual conversion data
