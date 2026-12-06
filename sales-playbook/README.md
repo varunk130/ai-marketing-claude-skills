@@ -37,22 +37,27 @@ Sales methodology and deal execution system that combines MEDDPICC + BANT hybrid
 - "Prep for objections"
 - "Deal review for this week"
 
-## Configuration
+## Defaults
 
-```
-CRM_SOURCE=hubspot                  # hubspot | salesforce | pipedrive
-CALL_INTELLIGENCE=gong              # gong | chorus | fireflies | manual
-INDUSTRY_BENCHMARKS_PATH=~/.sales-playbook/benchmarks/
-CASE_STUDY_PATH=~/.sales-playbook/case-studies/
-COMPETITOR_PLAYBOOKS_PATH=~/.sales-playbook/competitors/
-QUALIFICATION_THRESHOLD=60          # minimum score to advance deal
-PROPOSAL_TIERS=4
-PRICING_ANCHOR_MULTIPLIER=1.50      # top tier = 1.5x base
-ROI_PROJECTION_YEARS=3
-DISCOUNT_APPROVAL_THRESHOLDS=[10,20,30]  # %, requires manager/VP/C-level
-MAP_DEFAULT_STEPS=12                # typical mutual action plan steps
-OBJECTION_LIBRARY_PATH=~/.sales-playbook/objections/
-```
+Nothing reads environment variables. These are the values the skill assumes unless the request says otherwise.
+
+| Setting | Default |
+|---------|---------|
+| Qualification bar to advance a deal | 60 / 100 (`qualification_score`) |
+| Proposal tiers | 4, anchored with the top tier at 1.5x base |
+| ROI horizon | 3 years |
+| Mutual action plan | about 12 steps |
+
+### Discount Approval Tiers
+
+The one set of approval tiers for this library; Revenue Intelligence's pricing analysis uses the same bands.
+
+| Discount off list | Approver |
+|------------------:|----------|
+| up to 10% | Rep |
+| over 10% to 20% | Sales manager |
+| over 20% to 30% | VP Sales |
+| over 30% | C-level |
 
 ## Scoring Methodology
 

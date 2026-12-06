@@ -33,7 +33,9 @@ Sales intelligence system that transforms call recordings, deal data, and conten
 - "Pricing sensitivity report"
 - "Weekly intelligence brief"
 
-## Configuration
+## Configuration (illustrative)
+
+> **Illustrative only.** Nothing in this repository reads these variables. They list the inputs and defaults the agent should ask for or assume; state different values in your request to override them.
 
 ```
 CALL_INTELLIGENCE=gong              # gong | chorus | fireflies | local_files
@@ -82,7 +84,8 @@ engagement_depth: time on page, scroll depth, return visits
 Win Rate Curve: plot win_rate vs discount_percentage
 Pricing Cliff: point where d(win_rate)/d(discount) < threshold (marginal returns stop)
 Optimal Anchor: price point with highest (win_rate * deal_value) product
-Discount Bands: 0-10% (standard), 10-20% (negotiated), 20-30% (strategic), >30% (requires VP approval)
+Discount Bands: 0-10% (rep), >10-20% (manager), >20-30% (VP Sales), >30% (C-level)
+             -- the approval tiers defined in sales-playbook/README.md
 ```
 
 ## Output Formats
