@@ -7,7 +7,7 @@ Sales methodology and deal execution system that combines MEDDPICC + BANT hybrid
 - **MEDDPICC + BANT Hybrid Discovery** -- structured discovery framework that maps every deal against qualification criteria: Metrics (quantified pain), Economic Buyer (budget authority identified), Decision Process (steps mapped), Decision Criteria (evaluation factors known), Paper Process (procurement requirements), Implicate Pain (consequences of inaction), Champion (internal advocate activated), Competition (alternatives mapped). Plus BANT overlay: Budget confirmed, Authority verified, Need validated, Timeline established. Generates a Deal Qualification Score (0-100)
 - **Mutual Action Plans** -- auto-generates a shared timeline between you and the prospect. Maps every step from discovery to signed contract: technical evaluation, stakeholder demos, security review, legal review, procurement, implementation planning. Each step has: owner, deadline, dependency, and completion criteria. Exports as shareable document
 - **ROI Calculator with Industry Benchmarks** -- builds prospect-specific ROI models using: their current metrics (manual input or enrichment), your product's impact data (from closed-won case studies), and industry benchmarks (by vertical and company size). Outputs: projected savings, revenue impact, payback period, 3-year NPV. Formats as a shareable PDF or interactive calculator
-- **Competitive Displacement Playbook** -- structured approach for ripping out an incumbent. Phases: 1) Identify dissatisfaction triggers, 2) Quantify switching cost vs staying cost, 3) Build migration timeline, 4) Address risk objections, 5) Reference similar displacement wins. Includes trap questions to expose competitor weaknesses without badmouthing
+- **Competitive Displacement Playbook** -- structured approach for ripping out an incumbent. Phases: 1) Identify dissatisfaction triggers, 2) Quantify switching cost vs staying cost, 3) Build migration timeline, 4) Address risk objections, 5) Reference similar displacement wins. Competitor positioning, pricing intel, and trap questions come from the Revenue Intelligence battlecard rather than being rebuilt here
 - **Objection Handling Library** -- categorized objection responses: Price (too expensive, no budget, cheaper alternative), Timing (not now, next quarter, renewing with current), Authority (need to check with boss, committee decision), Need (we already have something, not a priority), Trust (too small/new, bad reviews, security concerns). Each objection has: acknowledge, reframe, evidence, bridge-to-value
 - **Proposal Generator** -- creates tiered proposals with value-based pricing: Tier 1 (Starter), Tier 2 (Growth), Tier 3 (Scale), Tier 4 (Enterprise). Each tier: scope, deliverables, timeline, price, ROI projection. Anchors with highest tier first
 - **Post-Call Analyzer** -- scores call transcripts against discovery framework completion. Identifies: qualification gaps (what you didn't ask), buying signals (what to follow up on), next steps (agreed vs implied), risk factors (hesitation, competitor mentions)
@@ -20,7 +20,7 @@ Sales methodology and deal execution system that combines MEDDPICC + BANT hybrid
 4. **Post-Call Analysis** -- score transcript against framework, identify gaps and signals
 5. **ROI Model** -- build prospect-specific ROI calculator with industry benchmarks
 6. **Mutual Action Plan** -- generate shared timeline with all milestones to close
-7. **Competitive Strategy** -- if competitor identified, activate displacement playbook
+7. **Competitive Strategy** -- if a competitor is identified, pull its battlecard from Revenue Intelligence and build the displacement plan
 8. **Proposal Creation** -- tiered proposal with value-based pricing and ROI justification
 9. **Objection Prep** -- pre-load likely objections with prepared responses
 10. **Deal Review** -- weekly pipeline review with qualification scores and risk flags
@@ -119,7 +119,7 @@ timeline_alignment: contract ending soon (10), mid-contract (5), recently renewe
 - **Discovery Question Framework** -- industry-specific questions mapped to each qualification criterion
 - **ROI Calculator** -- shareable PDF/HTML with prospect-specific projections and benchmarks
 - **Mutual Action Plan** -- shared document with milestones, owners, dates, and dependencies
-- **Competitive Battlecard** -- displacement playbook with trap questions and proof points
+- **Displacement Plan** -- switching-cost vs staying-cost analysis, migration timeline, and risk objections, built on the Revenue Intelligence battlecard for that competitor
 - **Tiered Proposal** -- multi-tier proposal with scope, pricing, ROI per tier
 - **Post-Call Summary** -- transcript analysis with scores, signals, gaps, and recommended next steps
 - **Weekly Deal Review** -- pipeline summary with qualification scores, risk flags, and forecast
