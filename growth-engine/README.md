@@ -1,15 +1,15 @@
 # Growth Engine
 
-Autonomous experimentation framework that goes beyond basic A/B testing. Combines Bayesian inference, multi-armed bandits, CUPED variance reduction, and experiment dependency graphs to run statistically rigorous growth experiments across all marketing channels.
+Experimentation framework for marketing tests. Combines Bayesian inference, multi-armed bandits, CUPED variance reduction, and experiment dependency graphs to run statistically rigorous growth experiments across all marketing channels.
 
 ## Key Capabilities
 
-- **Bayesian A/B Testing** -- posterior probability distributions instead of p-values. Get "Variant B has 94% probability of being better" instead of "p < 0.05"
-- **Multi-Armed Bandit Mode** -- Thompson Sampling for continuous traffic allocation. Automatically shifts traffic to winning variants during the test
-- **CUPED Variance Reduction** -- uses pre-experiment covariates (prior conversion rate, session count) to reduce noise by 30-50%, requiring fewer samples for significance
+- **Bayesian A/B Testing** -- reports "Variant B has a 98.9% probability of beating A" from `prob_b_beats_a`, an exact Beta-Binomial calculation, instead of a bare p-value
+- **Multi-Armed Bandit Mode** -- `thompson_allocation` turns each arm's posterior into its share of the next traffic batch
+- **CUPED Variance Reduction** -- `cuped_adjust` removes the part of the metric explained by each user's pre-experiment value. The saving is corr(Y, X)^2: 25% fewer samples at a correlation of 0.5, 49% at 0.7, almost nothing for a binary conversion metric with a weak pre-period signal
 - **Experiment Dependency Graphs** -- model upstream/downstream relationships between experiments. Flag conflicts before launch (e.g., pricing test affects checkout test)
-- **Sequential Testing** -- optional early stopping with alpha-spending functions (O'Brien-Fleming boundaries). Stop tests early when results are conclusive without inflating false positive rates
-- **Channel-Specific Sample Calculators** -- minimum detectable effect varies by channel. Email needs 2,000/variant, paid ads 500/variant, homepage 10,000/variant
+- **Sequential Testing** -- optional early stopping with O'Brien-Fleming alpha spending. Not implemented in `python_runtime`; use a dedicated library (for example statsmodels or your experimentation platform) for the boundaries
+- **Sample Size From the Baseline** -- `sample_size_for_proportion` gives users per arm for a baseline rate and minimum detectable effect; no fixed per-channel minimums
 - **Landing Page Audit** -- 10-dimension conversion audit plus a form-friction score, used to generate test hypotheses. Audit scores are a checklist, not evidence of lift; only a test result is
 - **Living Playbook** -- auto-promotes winners with full context. Searchable by channel, lift magnitude, experiment type
 
@@ -18,10 +18,10 @@ Autonomous experimentation framework that goes beyond basic A/B testing. Combine
 1. **Audit the Page** (optional) -- run the landing page audit and turn the lowest-scoring dimensions into hypotheses
 2. **Define Hypothesis** -- state expected lift, primary metric, guardrail metrics
 3. **Check Dependency Graph** -- verify no conflicting experiments are running
-4. **Calculate Sample Size** -- CUPED-adjusted MDE with channel-specific minimums
+4. **Calculate Sample Size** -- `sample_size_for_proportion(baseline, absolute_mde)`; if a pre-period covariate exists, multiply by (1 - corr^2) for the CUPED-adjusted size
 5. **Select Testing Mode** -- Bayesian (fixed horizon), Bandit (continuous), or Sequential (early stopping)
 6. **Run Experiment** -- log daily variant metrics
-7. **Score Results** -- posterior distributions + credible intervals (Bayesian) or confidence intervals (frequentist)
+7. **Score Results** -- `prob_b_beats_a` for conversion metrics; for revenue per user, `cuped_adjust` then `welch_t_test`
 8. **Decision Gate** -- requires >90% posterior probability AND >10% relative lift to declare winner
 9. **Archive to Playbook** -- winning variant, context, screenshots, follow-up ideas
 
@@ -36,37 +36,57 @@ Autonomous experimentation framework that goes beyond basic A/B testing. Combine
 - "Audit this landing page"
 - "Analyze form friction"
 
-## Configuration
+## Decision Thresholds
 
-```
-EXPERIMENT_DB_PATH=~/.growth-engine/experiments.json
-PLAYBOOK_PATH=~/.growth-engine/playbook.json
-DEFAULT_MODE=bayesian           # bayesian | bandit | sequential
-SIGNIFICANCE_THRESHOLD=0.90     # posterior probability threshold
-MIN_RELATIVE_LIFT=0.10          # 10% minimum lift to declare winner
-CUPED_ENABLED=true
-BANDIT_EXPLORATION_RATE=0.1     # epsilon for Thompson Sampling
-```
+These are the defaults the skill applies. Nothing reads them from the environment; change them by stating different values in the request.
+
+| Setting | Default | Meaning |
+|---------|---------|---------|
+| Posterior threshold | 0.90 | P(B > A) needed to declare B the winner |
+| Minimum relative lift | 10% | Smaller observed lifts are logged as "no practical difference" |
+| Prior | Beta(1, 1) | Uniform prior on each arm's rate |
+| Thompson draws | 10,000, seed 0 | Monte Carlo draws per allocation; fixed seed for reproducibility |
 
 ## Scoring Methodology
 
 ### Bayesian Framework
-- Prior: Beta(1,1) uninformative prior per variant
-- Likelihood: Bernoulli for conversion, Normal for revenue
-- Posterior: updated daily via conjugate updates
-- Decision: P(B > A) computed via 10,000 Monte Carlo samples
+- Prior: Beta(1,1) per variant
+- Posterior: Beta(1 + conversions, 1 + non-conversions)
+- Decision: P(B > A) from the closed-form sum in `prob_b_beats_a`, no sampling noise
+- Revenue and other continuous metrics: not modelled as Bayesian here; use `cuped_adjust` and `welch_t_test`
 
 ### CUPED Adjustment
-- Covariate: 14-day pre-experiment metric per user
-- Theta: cov(Y, X) / var(X)
-- Adjusted metric: Y_cuped = Y - theta * (X - mean(X))
-- Variance reduction: typically 30-50%
+- Covariate X: the same metric per user over the 14 days before the experiment
+- Theta: cov(Y, X) / var(X), computed on both arms pooled
+- Adjusted metric: Y_cuped = Y - theta * (X - mean(X)); the mean is unchanged
+- Variance reduction: corr(Y, X)^2, returned as `variance_reduction`. Measure it on your data; do not assume a range
 
 ### Multi-Armed Bandit
-- Algorithm: Thompson Sampling
-- Each variant draws from its posterior Beta distribution
-- Traffic allocated to variant with highest draw
-- Regret minimization vs fixed-split testing
+- Algorithm: Thompson sampling, no epsilon parameter. Exploration comes from posterior width, so an arm with little data keeps getting traffic until its posterior narrows
+- Each batch: draw once from every arm's Beta posterior, credit the highest draw, repeat 10,000 times; the win shares are the traffic split
+- Use for always-on allocation (ad rotation, email subject lines). For a launch decision, keep a fixed split and use the decision gate
+
+### Sample Size Reference
+
+Users per arm at 95% confidence and 80% power, from `sample_size_for_proportion`:
+
+| Baseline rate | Relative MDE | Per arm | With CUPED, corr 0.5 | With CUPED, corr 0.7 |
+|---:|---:|---:|---:|---:|
+| 0.5% (ad CTR) | 20% | 85,888 | 64,416 | 43,803 |
+| 2% (homepage conversion) | 10% | 80,706 | 60,530 | 41,160 |
+| 3% (email click) | 15% | 24,200 | 18,150 | 12,342 |
+| 5% (trial signup) | 10% | 31,243 | 23,432 | 15,934 |
+
+### Worked Example
+
+Pricing-page test, 12,000 visitors per arm: A converts 480 (4.0%), B converts 552 (4.6%).
+
+```python
+>>> prob_b_beats_a(480, 12000, 552, 12000)
+0.9890...
+```
+
+Relative lift is 15% and P(B > A) is 98.9%, so B clears both gates. Had this been a bandit with a third arm C at 500/12,000, `thompson_allocation([(480, 12000), (552, 12000), (500, 12000)])` would send about 94% of the next batch to B, 5% to C, and 1% to A.
 
 ### Landing Page Audit (0-100)
 Ten dimensions, 0-10 each, so the total is already on a 0-100 scale:
@@ -129,7 +149,7 @@ A name + email + company form scores 4. Adding phone and budget as fields 4 and 
 ## Frequently Asked Questions
 
 **How many samples do I need before results are reliable?**
-Depends on channel. Email: ~2,000 per variant. Paid ads: ~500. Homepage: ~10,000. CUPED can reduce these by 30-50%.
+It depends on the baseline rate and the smallest lift you care about, not the channel. See the sample size table: a 2% baseline needs about 81k users per arm to detect a 10% relative lift. CUPED cuts that by corr(Y, X)^2.
 
 **When should I use Bayesian vs frequentist testing?**
 Bayesian is recommended for most marketing tests - it gives probability statements (94% chance B is better) instead of binary p-values. Use frequentist when you need regulatory-style rigor.
