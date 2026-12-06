@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/hero.svg" alt="AI Marketing Claude Skills — 13 marketing-ops skills with scoring algorithms and statistical frameworks" width="100%"/>
+<img src="assets/hero.svg" alt="AI Marketing Claude Skills — 12 marketing-ops skills with scoring algorithms and statistical frameworks" width="100%"/>
 
 # 🎯 AI Marketing Claude Skills
 
@@ -8,10 +8,10 @@
 
 Built by **[Varun Kulkarni](https://github.com/varunk130)**
 
-**13 battle-tested skills** with scoring algorithms, statistical frameworks, and actionable outputs.
+**12 battle-tested skills** with scoring algorithms, statistical frameworks, and actionable outputs.
 Built for [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [GitHub Copilot](https://github.com/features/copilot), [Cursor](https://www.cursor.com), OpenAI Codex, and any agent that supports Markdown skill files.
 
-[![Skills](https://img.shields.io/badge/Skills-13-blue?style=for-the-badge)](#-skill-catalog)
+[![Skills](https://img.shields.io/badge/Skills-12-blue?style=for-the-badge)](#-skill-catalog)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 [![Agent Compatible](https://img.shields.io/badge/Agent-Compatible-purple?style=for-the-badge)](#-compatibility)
 [![Built with Claude Code](https://img.shields.io/badge/Built_with-Claude_Code-D97757?logo=anthropic&logoColor=white&style=for-the-badge)](https://claude.ai/code)
@@ -97,10 +97,9 @@ python -m scripts.install --target .github/skills
 | 6 | **Search Engine Optimization (SEO)** | Generative Engine Optimization (GEO) / Answer Engine Optimization (AEO), topical authority mapping, Search Engine Results Page (SERP) feature win probability, cannibalization detection | [→](./seo-ops/) |
 | 7 | **Finance Ops** | Cohort Lifetime Value (LTV) / Customer Acquisition Cost (CAC), channel unit economics, Software as a Service (SaaS) magic number, budget allocation optimizer | [→](./finance-ops/) |
 | 8 | **Revenue Intelligence** | Win/loss pattern recognition (chi-square), auto-generated battlecards, pricing sensitivity cliff analysis, champion tracking | [→](./revenue-intelligence/) |
-| 9 | **Podcast Ops** | Guest fit scoring, sponsorship Cost Per Mille (CPM) calculator, cross-promo network mapping, audiogram automation | [→](./podcast-ops/) |
-| 10 | **Team Ops** | Skills gap matrix, capacity utilization tracking, 1:1 prep generator, Objectives and Key Results (OKR) trajectory scoring | [→](./team-ops/) |
-| 11 | **Sales Playbook** | MEDDPICC + BANT hybrid qualification, mutual action plans, Return on Investment (ROI) calculator with Net Present Value (NPV), competitive displacement scoring | [→](./sales-playbook/) |
-| 12 | **Creative Ops** | LinkedIn ad creative testing: 3-angle variant generation, audience-aware sample sizing, sequential / Bayesian / fixed-horizon test selection, post-test diagnostic with angle-level signal | [→](./creative-ops/) |
+| 9 | **Team Ops** | Skills gap matrix, capacity utilization tracking, 1:1 prep generator, Objectives and Key Results (OKR) trajectory scoring | [→](./team-ops/) |
+| 10 | **Sales Playbook** | MEDDPICC + BANT hybrid qualification, mutual action plans, Return on Investment (ROI) calculator with Net Present Value (NPV), competitive displacement scoring | [→](./sales-playbook/) |
+| 11 | **Creative Ops** | LinkedIn ad creative testing: 3-angle variant generation, audience-aware sample sizing, sequential / Bayesian / fixed-horizon test selection, post-test diagnostic with angle-level signal | [→](./creative-ops/) |
 
 **Quality gate:** [**Voice Guard**](./voice-guard/) scores any generated copy (0-100) for filler, hype, hedging, em-dash overuse, and flat rhythm, and quotes each phrase to fix. Run it on output from the skills above before it ships.
 
@@ -154,7 +153,6 @@ graph LR
 
     FO["Finance"] -.->|budget| OE
     FO -.->|ROI data| GE
-    PO["Podcast"] -.->|content atoms| CO
     TO["Team"] -.->|capacity| FO
 
     style SP fill:#FF6B6B,stroke:#CC5555,color:#fff
@@ -166,7 +164,6 @@ graph LR
     style GE fill:#4ECDC4,stroke:#3BA39B,color:#fff
     style CO fill:#45B7AA,stroke:#368A80,color:#fff
     style FO fill:#7C83FD,stroke:#5F65CC,color:#fff
-    style PO fill:#9B8FFF,stroke:#7A70CC,color:#fff
     style TO fill:#7C83FD,stroke:#5F65CC,color:#fff
 ```
 
@@ -176,7 +173,7 @@ graph LR
 |:------|:-------|:-----|
 | 🔴 **Sales & Revenue** | Sales Pipeline → Outbound → Playbook → Revenue Intel | Lead to close loop |
 | 🟢 **Growth & Content** | SEO → Conversion → Growth Engine → Content | Traffic to optimization loop |
-| 🔵 **Operations** | Finance · Podcast · Team | Cross-functional support layer |
+| 🔵 **Operations** | Finance · Team | Cross-functional support layer |
 
 </div>
 
@@ -208,7 +205,6 @@ ai-marketing-claude-skills/
 ├── seo-ops/README.md                  ← SEO + GEO/AEO optimization
 ├── finance-ops/README.md              ← Unit economics & budget modeling
 ├── revenue-intelligence/README.md     ← Win/loss analysis & battlecards
-├── podcast-ops/README.md              ← Podcast growth & monetization
 ├── team-ops/README.md                 ← Team performance & capacity
 ├── sales-playbook/README.md           ← Deal execution & methodology
 ├── creative-ops/README.md             ← LinkedIn creative variant testing
