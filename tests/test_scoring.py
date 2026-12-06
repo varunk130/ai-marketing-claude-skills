@@ -41,6 +41,12 @@ class ScoringTests(unittest.TestCase):
         blended = blend_scores(a, b, weights=[0.75, 0.25])
         self.assertGreater(blended.total, 50)
 
+    def test_blend_rejects_mismatched_weights(self):
+        a = score_lead(PERFECT)
+        b = score_lead(ZERO)
+        with self.assertRaises(ValueError):
+            blend_scores(a, b, weights=[1.0])
+
 
 if __name__ == "__main__":
     unittest.main()
