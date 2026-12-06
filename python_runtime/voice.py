@@ -38,7 +38,9 @@ def _sentences(text: str) -> list[str]:
 
 
 def _find(text: str, phrases: tuple[str, ...], kind: str) -> list[dict]:
-    low = text.lower()
+    # Fold typographic apostrophes so "today’s" matches "today's"; the swap is
+    # one character for one, so match offsets still index into the original.
+    low = text.lower().replace("\u2019", "'")
     out = []
     for p in phrases:
         for m in re.finditer(r"\b" + re.escape(p) + r"\b", low):

@@ -30,6 +30,11 @@ class VoiceTests(unittest.TestCase):
         r = check_voice("Our Revolutionary tool.")
         self.assertEqual(r.findings[0]["match"], "Revolutionary")
 
+    def test_curly_apostrophes_still_match(self):
+        r = check_voice("In today\u2019s fast-paced world, we ship.")
+        self.assertEqual(r.findings[0]["kind"], "filler")
+        self.assertEqual(r.findings[0]["match"], "In today\u2019s fast-paced world")
+
     def test_uniform_sentence_rhythm_is_flagged(self):
         text = "We make good tools. We help many teams. We ship every week. We fix bugs fast."
         kinds = {f["kind"] for f in check_voice(text).findings}
